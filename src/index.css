@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neon-blue: #00f3ff;
+  --color-neon-green: #39ff14;
+  --color-neon-red: #ff073a;
+  --color-neon-yellow: #fff01f;
+  
+  --color-dark-main: #0a0a0f;
+  --color-dark-panel: #13141c;
+  --color-dark-border: #1f2937;
+  
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-dark-main);
+    color: white;
+    font-family: var(--font-sans);
+    margin: 0;
+    min-height: 100vh;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-dark-main); 
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-dark-border); 
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-dark-panel); 
+}
+
+/* Neon Glow utilities fallback if needed */
+.glow-text {
+  text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+.glow-box {
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+}
