@@ -261,7 +261,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
         apiKey ? (
           <div className="w-full h-full relative">
             <APIProvider apiKey={apiKey}>
-              <Map defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} mapId="e7c8441f7147db84" disableDefaultUI={true} onClick={handleMapClick}>
+              <Map defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
                 <div className="absolute inset-0 pointer-events-none z-[500] opacity-30"><canvas id="wind-canvas" className="w-full h-full"></canvas></div>
                 {anomalyLocation && (
                   <AdvancedMarker position={{ lat: anomalyLocation.lat, lng: anomalyLocation.lng }} zIndex={999}>
