@@ -37,7 +37,7 @@ export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
               <img 
                 alt="User Profile" 
                 className="w-full h-full object-cover" 
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1587&auto=format&fit=crop" 
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5Z9b2RT8LOLv5BjDVFoRHnqLr4xjU0LjCjDFUT9W4SpdJA7MHOV1N48wJ3W8yQIBfXd60zhBJhPULCc7uTCHeggvHPL4bIORN_iFesXjyftVjQcF1lt0WPmiZNo1e01cqyY2GjtDB6oouwdaCEZfirkaj7DtUAmFXzrFFQRg4EAKGWuLbASkZ8X3A20byqb8zrcvDQZNpf2AnjPI1CJz7NYfr_bBxWBYzE-8SfnVkYZRhVdX0LDO4raZRSM13Rb8IiKQLENHH_Y2c" 
               />
             </div>
           </div>
@@ -53,7 +53,7 @@ export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
               <img 
                 className="absolute inset-0 w-full h-full object-cover opacity-60 grayscale-[0.5] contrast-125" 
                 alt="Urban Setup" 
-                src="https://images.unsplash.com/photo-1542362567-b054cc42695e?q=80&w=1740&auto=format&fit=crop" 
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPlxRKbMBUgwcosmItGKKKyqcpv4p48jPYV83ssZxMGOkcOnB2WuxJdGTKdNp9o7anEOWnJODXo_-QWKJHE6GTAq1IVx5accBdCNKYp7BHRXrh8ETbkfoBlTfOuk9MNl2EKAxW6gSWA8kd2Y9T2UIJGa-mMLOpjqsIJSrnc1xvmkyYqRNDvc52pYYJCRoAFSKGtjDVXLmtU9HjsiNTeRWeWscq6To7dAxYydJ0ZT8r0yV8790KM2ByhXFu5nVvPyvU6ZZEoQ5JkK6d" 
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#131313] via-[#131313]/40 to-transparent"></div>
               <div className="absolute inset-0 bg-red-900/10 mix-blend-multiply"></div>
@@ -62,7 +62,7 @@ export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
               <img 
                 className="absolute inset-0 w-full h-full object-cover opacity-60" 
                 alt="Sustainable Setup" 
-                src="https://images.unsplash.com/photo-1449156001935-d2863fb7261a?q=80&w=1740&auto=format&fit=crop" 
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbsNBw12GkQCtBVKbJ4GGKCPeNpbV0VBKSa6_ccUZxu_E2Z7FBhGjLrduxKrqjq3OLgYlWsCwxMAPGxd2UhxrbDzX64p4OsJqLaqTVejeECL75iCKwJhGzVw_O_kPioM7XjZbjfeO6Bo0FZLq0y0faucEwoRqavLzEc2NiiEb-2a5BQilaz2_saVIhev3gWUK424Tye6bZTm_p-d3nSESFhHW3ot53daA26-0O6yfhmZ58IXom9fPgMIbX8ek8fLjr4jIeJAVkJH68" 
               />
               <div className="absolute inset-0 bg-gradient-to-l from-[#131313] via-[#131313]/40 to-transparent"></div>
               <div className="absolute inset-0 bg-cyan-900/10 mix-blend-overlay"></div>
@@ -199,7 +199,7 @@ export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
             <img 
               className="w-full h-[600px] object-cover scale-105" 
               alt="Visualization" 
-              src="https://images.unsplash.com/photo-1542362567-b054cc42695e?q=80&w=1740&auto=format&fit=crop" 
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuASnPV_dw9PiL4uHHgpqmM0aaDCaVNzIu4ngbgopbHMBvFQdyDGXjzgt2kZrpArEmoIJ3qSGr_hcJ-mr9b6NZ3E1cVA0Rn3SxHv3IcronwUK-X1GSt1GiBUbB_k-gr3TGAMsjibCpvPdJT4VHJUwaaTwWOeX-6sEXO8J2KCnHANnLY2cmVTnT3JrSsDPQp4rouaLvDcA49AKCdz0BDdiH7gJrmjH2Q-ZJ0GV2P2lj2nPsDfEV4TNKV9kqHOuLRZU0yIwof1URk71jg7" 
             />
             <div className="absolute bottom-16 left-12 z-20 max-w-md">
               <h3 className="text-4xl font-black mb-4 text-white">Real-Time Spectral Analysis</h3>
