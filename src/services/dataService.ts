@@ -52,28 +52,15 @@ export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[], interven
   let centerTraffic = -1;
 
   try {
-    // 1. Fetch OpenWeather for Chennai
-    const wRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${CITY_CENTER.lat}&lon=${CITY_CENTER.lng}&appid=${import.meta.env.VITE_OPENWEATHER_KEY}`);
-    if(wRes.ok) {
-        const wData = await wRes.json();
-        const tempC = wData.main.temp - 273.15;
-        // High temp or low wind traps pollution (Chennai is typically 30C+)
-        centerWeather = Math.max(0, (tempC > 30 ? 25 : 10) + (wData.wind.speed < 3 ? 15 : 0));
+    // 1. Fetch from Python Backend (Aggregator)
+    const res = await fetch(`http://localhost:8000/api/air-quality?lat=${CITY_CENTER.lat}&lng=${CITY_CENTER.lng}`);
+    if (res.ok) {
+        const data = await res.json();
+        if (data.wind.speed < 3) centerWeather += 15;
+        if (data.aqi) centerPollution = data.aqi;
     }
 
-    // 2. Fetch OpenAQ for Chennai
-    const aqRes = await fetch(`https://api.openaq.org/v2/latest?coordinates=${CITY_CENTER.lat},${CITY_CENTER.lng}&radius=25000&limit=1`, {
-        headers: { "X-API-Key": import.meta.env.VITE_OPENAQ_KEY }
-    });
-    if(aqRes.ok) {
-        const aqData = await aqRes.json();
-        if (aqData.results && aqData.results.length > 0) {
-            const pm = aqData.results[0].measurements.find((m: any) => m.parameter.includes('pm25') || m.parameter.includes('pm10'));
-            if (pm) centerPollution = Math.min(100, Math.max(10, pm.value)); 
-        }
-    }
-
-    // 3. TomTom Traffic for Chennai
+    // 2. TomTom Traffic for Chennai (keeping direct for now or moving later)
     const trafficRes = await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${CITY_CENTER.lat},${CITY_CENTER.lng}&key=${import.meta.env.VITE_TOMTOM_KEY}`);
     if(trafficRes.ok) {
         const tData = await trafficRes.json();
@@ -83,7 +70,7 @@ export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[], interven
         }
     }
   } catch(err) {
-      console.warn("API limit hit, continuing with organic flux");
+      console.warn("Backend or API error, continuing with organic flux");
   }
 
   // Dispersion Physics Array
