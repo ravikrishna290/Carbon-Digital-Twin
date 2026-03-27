@@ -1,55 +1,97 @@
 import React from 'react';
-import { Activity, Radio, RefreshCw } from 'lucide-react';
+import { 
+  Activity, 
+  ChevronRight, 
+  Zap,
+  RefreshCw
+} from 'lucide-react';
 
 interface LeftPanelProps {
-  lastUpdated: Date;
-  isRefreshing: boolean;
+  onShowEcosystem: () => void;
 }
 
-export const LeftPanel: React.FC<LeftPanelProps> = ({ lastUpdated, isRefreshing }) => {
+export const LeftPanel: React.FC<LeftPanelProps> = ({ onShowEcosystem }) => {
   return (
-    <div className="w-80 bg-[#13141c] border-r border-[#1f2937] p-6 flex flex-col h-full shadow-[5px_0_30px_rgba(0,0,0,0.5)] z-20">
-      <div className="flex items-center gap-3 mb-8">
-        <Activity className="w-8 h-8 text-[#00f3ff]" />
-        <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#00f3ff] to-[#39ff14]">
-          CarbonTwin Engine
-        </h1>
+    <div className="w-64 bg-[#111216] border-r border-[#1f2937] flex flex-col h-full shadow-[5px_0_30px_rgba(0,0,0,0.5)] z-20 font-inter">
+      {/* 
+        The top left "CarbonTwin Engine" logo is actually shown overlaid on the map in the UI,
+        but it appears over the left panel in the image. I'll place it in the top bar or here. 
+        Actually, let's put it here at the top of the LeftPanel since it aligns nicely.
+        Wait, in the image, "CarbonTwin Engine" is literally top-left.
+      */}
+      <div className="p-5 flex items-center gap-3 border-b border-[#1f2937]">
+        <Activity className="w-6 h-6 text-cyan-400" />
+        <span className="text-white font-bold text-lg tracking-wide">CarbonTwin Engine</span>
       </div>
 
-      <div className="bg-[#0a0a0f] rounded-xl p-4 border border-[#1f2937] mb-6">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-gray-400 text-sm">System Status</span>
-          <span className="flex items-center gap-2 text-[#39ff14] text-xs font-bold uppercase tracking-wider">
-            <Radio className="w-3 h-3 animate-pulse" /> Live Feed
+      <div className="p-5 space-y-4 border-b border-[#1f2937]">
+        <div className="flex justify-between items-center">
+          <span className="text-[#a0aabf] text-xs font-medium">System Status</span>
+          <span className="text-[#39ff14] text-xs font-bold flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#39ff14] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#39ff14]"></span>
+            </span>
+            LIVE FEED
           </span>
         </div>
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-gray-500">Last Synced</span>
-          <span className="text-gray-300 font-mono">{lastUpdated.toLocaleTimeString()}</span>
+        <div className="flex justify-between items-center">
+          <span className="text-[#a0aabf] text-xs font-medium">Last Synced</span>
+          <span className="text-white text-xs font-mono font-bold">3:20:46 AM</span>
         </div>
       </div>
 
-      <div className="flex-1">
-        <h3 className="text-gray-400 text-sm uppercase tracking-widest font-semibold mb-4 border-b border-[#1f2937] pb-2">Operations Log</h3>
-        <div className="flex flex-col gap-3">
-           <div className="bg-[#1f2937]/30 p-3 rounded-lg text-xs font-mono text-gray-400 flex justify-between">
-             <span>&gt; OpenAQ Nodes</span> <span className="text-[#39ff14]">OK</span>
-           </div>
-           <div className="bg-[#1f2937]/30 p-3 rounded-lg text-xs font-mono text-gray-400 flex justify-between">
-             <span>&gt; TomTom Traffic API</span> <span className="text-[#39ff14]">OK</span>
-           </div>
-           <div className="bg-[#1f2937]/30 p-3 rounded-lg text-xs font-mono text-gray-400 flex justify-between">
-             <span>&gt; Weather Modifiers</span> <span className="text-[#39ff14]">OK</span>
-           </div>
-           <div className="bg-[#1f2937]/30 p-3 rounded-lg text-xs font-mono text-gray-400 flex justify-between">
-             <span>&gt; Clustering Engine</span> <span className="text-blue-400">ACTIVE</span>
-           </div>
+      <div className="p-5 flex-1 overflow-y-auto">
+        <h3 className="text-[#a0aabf] text-[10px] font-bold tracking-[0.1em] uppercase mb-4">OPERATIONS LOG</h3>
+        
+        <div className="space-y-4">
+          <div className="flex justify-between items-center group cursor-default">
+            <div className="flex items-center gap-2 text-[#6b7280] group-hover:text-white transition-colors">
+              <ChevronRight className="w-3 h-3" />
+              <span className="text-xs font-medium">OpenAQ Nodes</span>
+            </div>
+            <span className="text-[#39ff14] text-[10px] font-bold">OK</span>
+          </div>
+
+          <div className="flex justify-between items-center group cursor-default">
+            <div className="flex items-center gap-2 text-[#6b7280] group-hover:text-white transition-colors">
+              <ChevronRight className="w-3 h-3" />
+              <span className="text-xs font-medium">TomTom Traffic API</span>
+            </div>
+            <span className="text-[#39ff14] text-[10px] font-bold">OK</span>
+          </div>
+
+          <div className="flex justify-between items-center group cursor-default">
+            <div className="flex items-center gap-2 text-[#6b7280] group-hover:text-white transition-colors">
+              <ChevronRight className="w-3 h-3" />
+              <span className="text-xs font-medium">Weather Modifiers</span>
+            </div>
+            <span className="text-[#39ff14] text-[10px] font-bold">OK</span>
+          </div>
+
+          <div className="flex justify-between items-center group cursor-default">
+            <div className="flex items-center gap-2 text-[#6b7280] group-hover:text-white transition-colors">
+              <ChevronRight className="w-3 h-3" />
+              <span className="text-xs font-medium">Clustering Engine</span>
+            </div>
+            <span className="text-cyan-400 text-[10px] font-bold tracking-wider">ACTIVE</span>
+          </div>
         </div>
       </div>
 
-      <div className="mt-auto pt-4 border-t border-[#1f2937] flex items-center gap-3 text-gray-400 text-sm">
-        <RefreshCw className={`w-4 h-4 text-[#00f3ff] ${isRefreshing ? 'animate-spin' : ''}`} />
-        <span>Auto-refreshing (5s interval)</span>
+      <div className="p-5 border-t border-[#1f2937] space-y-4">
+        <button 
+          onClick={onShowEcosystem}
+          className="w-full py-3 bg-[#1e2336] hover:bg-[#252a40] text-[#a0aabf] hover:text-white rounded-lg flex items-center justify-center gap-3 transition-colors text-xs font-semibold"
+        >
+          <Zap className="w-4 h-4 text-cyan-400" />
+          Solutions Ecosystem
+        </button>
+
+        <div className="flex items-center gap-2 text-[#565f73] text-[10px] font-medium justify-center pt-2">
+          <RefreshCw className="w-3 h-3" />
+          Auto-refreshing (5s interval)
+        </div>
       </div>
     </div>
   );

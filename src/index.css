@@ -1,16 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --color-neon-blue: #00f3ff;
-  --color-neon-green: #39ff14;
-  --color-neon-red: #ff073a;
-  --color-neon-yellow: #fff01f;
-  
-  --color-dark-main: #0a0a0f;
-  --color-dark-panel: #13141c;
-  --color-dark-border: #1f2937;
-  
+  --color-primary-fixed: #74f5ff;
+  --color-tertiary-container: #ffd1c6;
+  --color-secondary-fixed: #61ff97;
+  --color-on-secondary-fixed: #00210c;
+  --color-primary-main: #e1fdff;
+  --color-on-tertiary: #621100;
+  --color-tertiary-fixed: #ffdad2;
+  --color-surface-variant: #353534;
+  --color-surface-main: #131313;
+  --color-on-surface-variant: #b9cacb;
+  --color-outline-variant: #3a494b;
+  --color-on-primary: #00363a;
+  --color-secondary-main: #f5fff2;
+  --color-surface-bright: #3a3939;
+  --color-primary-container: #00f2ff;
+  --color-on-tertiary-container: #b72900;
+  --color-surface-container-high: #2a2a2a;
+  --color-surface-container: #201f1f;
+  --color-primary-fixed-dim: #00dbe7;
+  --color-surface-tint: #00dbe7;
+  --color-on-surface: #e5e2e1;
+  --color-surface-container-low: #1c1b1b;
+  --color-surface-container-highest: #353534;
+  --color-outline: #849495;
+
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --radius-DEFAULT: 1rem;
+  --radius-lg: 2rem;
+  --radius-xl: 3rem;
 }
 
 @layer base {

@@ -23,41 +23,69 @@ export interface Intervention {
 }
 
 export const INTERVENTION_SPECS = {
-  CaptureUnit: { name: 'Roadside Capture Unit', radius: 0.015, reduction: 35, color: '#00f3ff' },
-  VerticalGarden: { name: 'Vertical Garden Walls', radius: 0.030, reduction: 18, color: '#39ff14' },
-  Biofilter: { name: 'Algae Biofilters', radius: 0.020, reduction: 22, color: '#fff01f' },
+  CaptureUnit: { name: 'Roadside Capture Unit', radius: 0.015, reduction: 35, color: '#00f3ff', efficiency: 0.05 },
+  VerticalGarden: { name: 'Vertical Garden Walls', radius: 0.030, reduction: 18, color: '#39ff14', efficiency: 0.03 },
+  Biofilter: { name: 'Algae Biofilters', radius: 0.020, reduction: 22, color: '#fff01f', efficiency: 0.04 },
 };
 
-// Calculate distance between two lat/lng points
-const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
-  return Math.sqrt(Math.pow(lat1 - lat2, 2) + Math.pow(lon1 - lon2, 2));
-};
-
-export const calculateCO2 = (
-  pollution: number,
-  traffic: number,
-  weatherImpact: number,
-  greenEffect: number,
-  lat: number,
-  lng: number,
-  interventions: Intervention[]
-): number => {
-  let score = pollution * 0.4 + traffic * 0.4 + weatherImpact * 0.2 - greenEffect * 0.2;
+export const generateChennaiHotspots = (): Hotspot[] => {
+  const points: Hotspot[] = [];
+  const BASE_LAT = 13.0827;
+  const BASE_LNG = 80.2707;
   
-  // Apply Interventions Mitigation with Global Radius
-  interventions.forEach(inv => {
-    const spec = INTERVENTION_SPECS[inv.type];
-    const dist = getDistance(lat, lng, inv.lat, inv.lng);
-    if (dist < spec.radius) {
-      // Linear falloff of effect based on distance
-      const effect = spec.reduction * (1 - (dist / spec.radius));
-      score -= effect;
-    }
-  });
+  // High-Density Node Cloud (80+ Nodes)
+  for (let i = 0; i < 85; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.random() * 0.15; // wide coverage for Chennai
+    const lat = BASE_LAT + Math.cos(angle) * radius;
+    const lng = BASE_LNG + Math.sin(angle) * radius;
+    
+    const traffic = Math.random() * 100;
+    const basePollution = 40 + Math.random() * 60;
+    
+    // Cubic Falloff Simulation for organic blobs
+    const distanceToCenter = Math.sqrt(Math.pow(lat - BASE_LAT, 2) + Math.pow(lng - BASE_LNG, 2));
+    const falloff = Math.max(0, 1 - Math.pow(distanceToCenter / 0.15, 3));
+    const pollutionValue = basePollution * falloff;
 
-  if (score < 0) score = 0;
-  if (score > 100) score = 100;
-  return Math.round(score);
+    points.push({
+      id: `hs-${i}`,
+      lat,
+      lng,
+      traffic,
+      weatherImpact: Math.random() * 100, // Placeholder
+      greenEffect: Math.random() * 100, // Placeholder
+      co2Score: 0, // Will be calculated later
+      basePollution: pollutionValue,
+      color: pollutionValue > 80 ? '#ff073a' : pollutionValue > 50 ? '#ffaa00' : '#39ff14',
+      cluster: pollutionValue > 80 ? 'High' : pollutionValue > 50 ? 'Medium' : 'Low'
+    });
+  }
+  return points;
+};
+
+export const calculateMitigation = (hotspots: Hotspot[], interventions: Intervention[]): Hotspot[] => {
+  return hotspots.map(hs => {
+    let reduction = 0;
+    interventions.forEach(inv => {
+      const distance = Math.sqrt(Math.pow(hs.lat - inv.lat, 2) + Math.pow(hs.lng - inv.lng, 2));
+      const spec = INTERVENTION_SPECS[inv.type];
+      
+      // Mitigation "Crater" Logic - Higher reduction if closer
+      if (distance < 0.01) { // ~1km radius
+        const intensity = 1 - (distance / 0.01);
+        reduction += spec.efficiency * intensity;
+      }
+    });
+
+    const newPollution = Math.max(10, hs.basePollution * (1 - reduction));
+    return {
+      ...hs,
+      basePollution: newPollution,
+      color: newPollution > 80 ? '#ff073a' : newPollution > 50 ? '#ffaa00' : '#39ff14',
+      cluster: newPollution > 80 ? 'High' : newPollution > 50 ? 'Medium' : 'Low'
+    };
+  });
 };
 
 export const determineCluster = (score: number): ClusterType => {

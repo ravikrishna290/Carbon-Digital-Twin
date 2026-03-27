@@ -78,29 +78,28 @@ Drag-and-drop mitigation assets onto the live map and watch the AQI update in re
 ┌─────────────────────────────────────────────────────────────────┐
 │                     CarbonTwin AI Platform                      │
 ├───────────────────┬─────────────────────┬───────────────────────┤
-│   FRONTEND (React)│   BACKEND (FastAPI)  │   EXTERNAL APIS       │
+│   FRONTEND (React)│   ENGINE (TypeScript)│   EXTERNAL APIS       │
 │                   │                     │                       │
 │  ┌─────────────┐  │  ┌───────────────┐  │  • OpenAQ (AQI data)  │
-│  │  Landing    │  │  │ /api/air-     │  │  • OpenWeather (Wind) │
-│  │  About      │  │  │   quality     │  │  • Google Maps API    │
+│  │  Landing    │  │  │ gaussian-     │  │  • OpenWeather (Wind) │
+│  │  About      │  │  │   Plume.ts    │  │  • Google Maps API    │
 │  │  HowItWorks │  │  │               │  │  • Cesium Ion (3D)    │
-│  │  Partners   │  │  │ /api/ai/      │  │  • Gemini Pro (AI)    │
-│  └──────┬──────┘  │  │   insights    │  │                       │
+│  │  Partners   │  │  │ co2Calculator │  │  • Gemini Pro (AI)    │
+│  │  └──────┬───┘  │  │   .ts         │  │                       │
 │         │         │  │               │  └───────────────────────┘
-│  ┌──────▼──────┐  │  │ /api/plume/   │
-│  │  Dashboard  │  │  │   simulate    │
-│  │ ┌─────────┐ │  │  │               │
-│  │ │Left     │ │  │  │ /api/report/  │
-│  │ │Panel    │ │  │  │   generate    │
-│  │ ├─────────┤ │  │  └───────────────┘
-│  │ │Map Area │ │  │
-│  │ │2D / 3D  │ │  └─────────────────────
+│  ┌──────▼──────┐  │  │ aiService.ts  │
+│  │  Dashboard  │  │  │               │
+│  │ ┌─────────┐ │  │  │ report-       │
+│  │ │Left     │ │  │  │   Service.ts  │
+│  │ │Panel    │ │  │  └───────────────┘
 │  │ ├─────────┤ │
-│  │ │Right    │ │   ENGINES (TypeScript)
-│  │ │Panel    │ │   • gaussianPlume.ts
-│  │ └─────────┘ │   • co2Calculator.ts
-│  └─────────────┘   • heatmapRenderer.ts
-│                    • windVizRenderer.ts
+│  │ │Map Area │ │
+│  │ │2D / 3D  │ │
+│  │ ├─────────┤ │
+│  │ │Right    │ │
+│  │ │Panel    │ │
+│  │ └─────────┘ │
+│  └─────────────┘
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -111,12 +110,13 @@ Drag-and-drop mitigation assets onto the live map and watch the AQI update in re
 | Layer | Technology | Purpose |
 |---|---|---|
 | **Frontend** | React 19 + TypeScript | UI framework |
+| **Plume Engine**| Gaussian Physics (TS) | Atmospheric dispersion |
 | **3D Engine** | CesiumJS + Google 3D Tiles | Photorealistic city twin |
 | **2D Maps** | Google Maps JS SDK v4 | Street-level map view |
-| **AI** | Google Gemini Pro | Insights + strategy generation |
-| **Backend** | FastAPI + Python 3.11 | REST API + physics engine |
+| **AI** | Google Gemini (SDK) | Insights + strategy generation |
 | **Animations** | Framer Motion | Premium UI transitions |
 | **Charts** | Recharts | Analytics visualization |
+| **PDF Reports**| jsPDF | Strategy document generation |
 | **Styling** | Tailwind CSS | Utility-first design |
 | **Real Data** | OpenAQ + OpenWeather | Live air quality + wind |
 
