@@ -1,134 +1,221 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Activity, Compass, Layers, Cpu, RadioTower } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, CheckCircle2, Activity, Play, Info } from 'lucide-react';
 import type { PageRoute } from '../App';
 
 interface HowItWorksProps {
   onNavigate: (page: PageRoute) => void;
 }
 
+type LayerType = 'data' | 'intelligence' | 'simulation';
+
 export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
-  const steps = [
-    {
-      icon: <RadioTower className="w-8 h-8 text-[#00f2ff]" />,
-      title: "Data Ingestion Grid",
-      description: "Over 200,000 hyper-local IoT sensors and multi-spectral satellite relays continuously pipe sub-second emissions telemetry into our core thermodynamic engine."
+  const [activeLayer, setActiveLayer] = useState<LayerType>('data');
+
+  const layersInfo = {
+    data: {
+      tag: "DATA LAYER FOCUS",
+      title: "Real-Time Spectral Ingestion",
+      desc: "Our proprietary ingestion pipeline consumes vast amounts of topological and environmental data at sub-second latency. We do not rely on static historical averages; CarbonTwin AI interfaces directly with global open-source sensor grids, satellite spectrometry, and localized IoT hardware to build a breathing, living map of your city's atmosphere.",
+      bullets: [
+        "OpenAQ Global API Integration (1M+ events/hr)",
+        "Sub-meter PM2.5, NO2, and CO2 mass density parsing",
+        "Automated data sanitization and continuous gap-filling algorithms"
+      ],
+      stats: {
+        bigNumber: "1.04B",
+        bigLabel: "NODES PROCESSED",
+        status: "OK",
+        statusSub: "Latency < 14ms"
+      },
+      img1: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2070&auto=format&fit=crop", // Circuit board
+      img2: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=2070&auto=format&fit=crop" // Matrix code
     },
-    {
-      icon: <Cpu className="w-8 h-8 text-[#61ff97]" />,
-      title: "Neural Processing",
-      description: "Raw logs are cleaned via massive-scale Transformer algorithms to filter atmospheric noise, instantly identifying thermodynamic anomalies and toxic gas accumulations."
+    intelligence: {
+      tag: "INTELLIGENCE LAYER FOCUS",
+      title: "Neural Optimization Protocol",
+      desc: "Raw logs are instantly streamed into a distributed Transformer cluster. Here, atmospheric noise is filtered and thermodynamic anomalies are detected within milliseconds. The engine simultaneously tests thousands of policy interventions to generate precise mitigation strategies.",
+      bullets: [
+        "LLaMA-3 / Gemini fallback architectural resilience",
+        "Generative mitigation (traffic rerouting, industrial halting)",
+        "Predictive hotspot formation forecasting up to 48 hours"
+      ],
+      stats: {
+        bigNumber: "2.4M",
+        bigLabel: "MITIGATIONS/SEC",
+        status: "99.8%",
+        statusSub: "Model Accuracy"
+      },
+      img1: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2000&auto=format&fit=crop", // Abstract AI brain 
+      img2: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2000&auto=format&fit=crop" // Servers
     },
-    {
-      icon: <Layers className="w-8 h-8 text-[#00dbe7]" />,
-      title: "Volumetric Rendering",
-      description: "Our proprietary WebGL renderer extrapolates 2D geographic data arrays into a 3D volumetric heatmap, projecting precise plume dispersal paths over the physical city mesh."
-    },
-    {
-      icon: <Compass className="w-8 h-8 text-[#ffd1c6]" />,
-      title: "Generative Strategy",
-      description: "When hot spots are identified, the AI sandbox simulates thousands of mitigation interventions (e.g. traffic rerouting, industrial halts) to find the optimal human-level solution."
+    simulation: {
+      tag: "SIMULATION LAYER FOCUS",
+      title: "Volumetric Digital Twin",
+      desc: "The output of the Intelligence layer is mapped onto a high-fidelity WebGL physical city mesh. Using Cesium and custom shaders, volumetric gas plumes are rendered in true 3D space, allowing urban planners to visually understand airflow and emission impacts.",
+      bullets: [
+        "Photorealistic 3D building topologies via OpenStreetMap",
+        "Dynamically calculated gaussian plume dispersal falloff",
+        "Interactive geospatial UI with real-time feedback loops"
+      ],
+      stats: {
+        bigNumber: "1:1",
+        bigLabel: "CITY REPLICA",
+        status: "14",
+        statusSub: "Overlays Rendered"
+      },
+      img1: "https://images.unsplash.com/photo-1627913346452-9d33261ea9bd?q=80&w=2070&auto=format&fit=crop", // 3D tech / polygon
+      img2: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2070&auto=format&fit=crop" // Map rendering
     }
-  ];
+  };
+
+  const activeContent = layersInfo[activeLayer];
 
   return (
-    <div className="min-h-screen bg-[#131313] text-[#e5e2e1] font-sans selection:bg-[#00f2ff] selection:text-[#002022] overflow-x-hidden">
-      {/* Background */}
+    <div className="min-h-screen bg-[#050510] text-[#e5e2e1] font-sans selection:bg-[#c974ff] selection:text-white overflow-x-hidden">
+      {/* Dynamic Background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[#0e0e0e]"></div>
-        {/* Animated Glowing Orbs */}
+        <div className="absolute inset-0 bg-[#050510]"></div>
+        {/* Animated Orbs based on active layer */}
         <motion.div 
-          animate={{ scale: [1, 1.2, 1], opacity: [0.15, 0.3, 0.15] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-cyan-900/50 rounded-full blur-[120px]"
+          animate={{ 
+            backgroundColor: activeLayer === 'data' ? 'rgba(196, 56, 255, 0.15)' : activeLayer === 'intelligence' ? 'rgba(56, 255, 196, 0.15)' : 'rgba(56, 156, 255, 0.15)',
+            scale: [1, 1.2, 1] 
+          }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-0 right-1/4 w-[800px] h-[800px] rounded-full blur-[150px]"
         />
-        <motion.div 
-          animate={{ scale: [1, 1.5, 1], opacity: [0.1, 0.2, 0.1] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-emerald-900/40 rounded-full blur-[150px]"
-        />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay"></div>
       </div>
 
       {/* Nav */}
-      <nav className="fixed top-0 w-full z-50 glass-panel border-b border-white/5 px-8 py-4">
-        <div className="max-w-7xl mx-auto flex items-center">
-          <button 
-            onClick={() => onNavigate('landing')}
-            className="flex items-center gap-2 text-cyan-400 hover:text-white transition-colors group outline-none"
-          >
-            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-bold tracking-widest uppercase text-sm">Back to Hub</span>
-          </button>
-        </div>
+      <nav className="relative z-50 px-8 py-6 max-w-7xl mx-auto flex items-center justify-between">
+        <button 
+          onClick={() => onNavigate('landing')}
+          className="flex items-center gap-2 text-[#c974ff] hover:text-white transition-colors group outline-none"
+        >
+          <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+          <span className="font-bold tracking-widest uppercase text-[10px] md:text-sm">Back to Hub</span>
+        </button>
+        <button className="flex items-center gap-2 text-white/50 text-sm hover:text-white transition-colors">
+           <Info className="w-4 h-4" /> System Specs
+        </button>
       </nav>
 
-      <main className="relative z-10 pt-32 pb-20 px-8 max-w-7xl mx-auto">
+      <main className="relative z-10 pt-16 pb-32 px-4 md:px-8 max-w-7xl mx-auto">
         {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-24"
-        >
-          <div className="inline-block px-4 py-1 rounded-full bg-white/5 border border-white/10 text-cyan-400 font-bold uppercase tracking-widest text-xs mb-6">System Architecture</div>
-          <h1 className="text-6xl md:text-8xl font-black tracking-tighter mb-6">
-            The <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f2ff] to-[#61ff97]">Engine</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-[#b9cacb] max-w-3xl mx-auto leading-relaxed">
-            Understanding the pipeline from atmospheric sensor ingestion down to automated policy generation.
-          </p>
-        </motion.div>
+        <div className="text-center mb-16">
+          <motion.h1 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-5xl md:text-7xl font-black tracking-tighter mb-6 text-transparent bg-clip-text bg-gradient-to-r from-[#e7b6ff] via-white to-[#8cecf5]"
+          >
+            Urban Equilibrium
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-[#9aa6ad] max-w-2xl mx-auto text-lg leading-relaxed"
+          >
+            Explore the hyper-complex, tri-layered deep-tech stack powering the CarbonTwin AI simulation engine. Designed for unparalleled speed and fidelity.
+          </motion.p>
+        </div>
 
-        {/* Steps */}
-        <div className="space-y-8 max-w-5xl mx-auto">
-          {steps.map((step, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="glass-panel p-8 md:p-12 rounded-3xl border border-white/5 hover:border-[#00f2ff]/30 transition-all group relative overflow-hidden"
+        {/* Tab Selector */}
+        <div className="flex flex-wrap justify-center gap-4 mb-20 relative z-20">
+          {(['data', 'intelligence', 'simulation'] as LayerType[]).map((layer) => (
+            <button
+              key={layer}
+              onClick={() => setActiveLayer(layer)}
+              className={`px-8 py-3 rounded-full text-xs font-bold tracking-widest uppercase transition-all duration-300 border ${
+                activeLayer === layer 
+                  ? 'bg-white/10 border-white/30 text-white shadow-[0_0_20px_rgba(255,255,255,0.1)]' 
+                  : 'bg-transparent border-white/5 text-white/40 hover:text-white hover:border-white/20'
+              }`}
             >
-              <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-cyan-400 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-              
-              <div className="flex flex-col md:flex-row gap-8 items-center md:items-start text-center md:text-left">
-                <div className="w-24 h-24 shrink-0 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center relative group-hover:scale-105 transition-transform duration-500">
-                   <div className="absolute inset-0 bg-[#00f2ff]/5 rounded-2xl group-hover:bg-[#00f2ff]/20 transition-colors"></div>
-                   {step.icon}
-                   {/* Step Number Badge */}
-                   <div className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#00f2ff] text-[#002022] font-black flex items-center justify-center text-sm shadow-[0_0_15px_rgba(0,242,255,0.5)]">
-                     {index + 1}
-                   </div>
-                </div>
-                
-                <div className="flex-1">
-                  <h3 className="text-3xl font-bold mb-4 text-white group-hover:text-[#00f2ff] transition-colors">{step.title}</h3>
-                  <p className="text-[#b9cacb] text-lg leading-relaxed">{step.description}</p>
-                </div>
-              </div>
-            </motion.div>
+              {layer} Layer
+            </button>
           ))}
         </div>
 
-        {/* Call to Action */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="mt-32 text-center bg-gradient-to-br from-[#2a2a2a] to-[#131313] p-16 rounded-[3rem] border border-white/10 relative overflow-hidden group"
-        >
-          <div className="absolute inset-0 bg-[#00f2ff]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-1000"></div>
-          <Activity className="w-16 h-16 text-[#61ff97] mx-auto mb-8 animate-pulse relative z-10" />
-          <h2 className="text-4xl md:text-5xl font-black mb-8 relative z-10">Experience the Engine.</h2>
-          <button 
-            onClick={() => onNavigate('dashboard')}
-            className="relative z-10 bg-white text-[#131313] font-black px-12 py-5 rounded-full hover:scale-105 active:scale-95 glow-primary transition-all duration-300 text-lg uppercase tracking-wider"
+        {/* Content Section (Matches the Screenshot Layout) */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeLayer}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4 }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
           >
-            Launch The Sandbox
-          </button>
-        </motion.div>
+            {/* Left Column (Text & Bullets) */}
+            <div className="lg:col-span-6 flex flex-col items-start text-left">
+              <div className="inline-block px-3 py-1 bg-[#c974ff]/10 border border-[#c974ff]/20 text-[#c974ff] text-[10px] uppercase font-bold tracking-widest rounded-full mb-6">
+                {activeContent.tag}
+              </div>
+              <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#e7b6ff] to-white mb-6 leading-tight">
+                {activeContent.title}
+              </h2>
+              <p className="text-[#9aa6ad] text-lg leading-relaxed mb-10">
+                {activeContent.desc}
+              </p>
+              
+              <div className="flex flex-col gap-4">
+                {activeContent.bullets.map((bullet, i) => (
+                  <div key={i} className="flex items-start gap-4">
+                    <div className="mt-1 flex-shrink-0 w-4 h-4 rounded-full bg-[#c974ff]/20 flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-[#c974ff]"></div>
+                    </div>
+                    <span className="text-[#d8e0e6] text-sm md:text-base font-medium leading-relaxed">{bullet}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Column (Bento Grid) */}
+            <div className="lg:col-span-6 grid grid-cols-2 grid-rows-2 gap-4 h-[500px]">
+              {/* Top Left Image */}
+              <div className="row-span-1 col-span-1 rounded-[2rem] overflow-hidden relative border border-white/5 group bg-[#151520]">
+                <img 
+                  src={activeContent.img1} 
+                  alt={activeContent.title} 
+                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 mix-blend-screen"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+              </div>
+
+              {/* Top Right Big Stat */}
+              <div className="row-span-1 col-span-1 rounded-[2rem] bg-gradient-to-br from-[#2a2a36] to-[#1a1a24] border border-white/5 p-8 flex flex-col justify-center relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-[50px] rounded-full group-hover:bg-[#c974ff]/20 transition-colors duration-500"></div>
+                <div className="text-4xl md:text-6xl font-black text-white relative z-10">{activeContent.stats.bigNumber}</div>
+                <div className="text-[10px] md:text-xs font-bold text-white/50 uppercase tracking-widest mt-2 relative z-10">{activeContent.stats.bigLabel}</div>
+              </div>
+
+              {/* Bottom Left System OK Box */}
+              <div className="row-span-1 col-span-1 rounded-[2rem] bg-[#111119] border border-white/5 p-8 flex flex-col justify-between relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#c974ff] to-transparent"></div>
+                <div>
+                  <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">SYSTEM STATUS</div>
+                </div>
+                <div>
+                  <div className="text-4xl font-black text-[#e7b6ff] drop-shadow-[0_0_15px_rgba(231,182,255,0.4)]">{activeContent.stats.status}</div>
+                  <div className="text-xs font-medium text-white/50 mt-1">{activeContent.stats.statusSub}</div>
+                </div>
+              </div>
+
+              {/* Bottom Right Image */}
+              <div className="row-span-1 col-span-1 rounded-[2rem] overflow-hidden relative border border-[#2a2a36] group bg-[#111119]">
+                <img 
+                  src={activeContent.img2} 
+                  alt="System Detail" 
+                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700 grayscale-[0.5] contrast-150"
+                />
+                <div className="absolute inset-0 bg-black/40 mix-blend-overlay group-hover:bg-transparent transition-colors"></div>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </main>
     </div>
   );
