@@ -258,7 +258,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
   };
 
   return (
-    <div className={`flex-1 relative bg-[#0a0a0f] ${isPlacing ? 'cursor-crosshair' : ''}`}>
+    <div className={`flex-1 w-full h-full relative bg-[#0a0a0f] ${isPlacing ? 'cursor-crosshair' : ''}`} style={{ minHeight: '100vh', minWidth: '100%' }}>
       {viewMode === '2D' ? (
         apiKey ? (
           <div className="w-full h-full relative" style={{ minHeight: '100vh' }}>
@@ -305,7 +305,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
           <div className="w-full h-full flex items-center justify-center text-gray-500">API Key missing</div>
         )
       ) : (
-        <div ref={cesiumContainerRef} className="w-full h-full" style={{ background: '#000' }} />
+        <div ref={cesiumContainerRef} className="absolute inset-0 w-full h-full" style={{ background: '#000', minHeight: '100vh', minWidth: '100%' }} />
       )}
       
       <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-[#13141c]/90 backdrop-blur-lg px-8 py-3 rounded-full border border-[#1f2937] flex gap-8 text-sm font-semibold pointer-events-none shadow-2xl z-[1000]">
