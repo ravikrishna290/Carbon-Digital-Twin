@@ -73,3 +73,30 @@
 .glow-box {
   box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
 }
+
+/* Global Map Wind Overlay */
+#wind-canvas {
+  pointer-events: none;
+}
+
+/* Google Maps InfoWindow Dark Mode Overrides */
+.gm-style .gm-style-iw-c {
+  padding: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+
+.gm-style .gm-style-iw-d {
+  overflow: hidden !important;
+  max-height: none !important;
+}
+
+.gm-style .gm-style-iw-tc::after {
+  background: #050508 !important;
+}
+
+/* Hide default close button */
+.gm-style .gm-ui-hover-effect {
+  display: none !important;
+}

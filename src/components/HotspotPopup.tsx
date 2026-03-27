@@ -1,7 +1,7 @@
 import React from 'react';
 import { InfoWindow } from '@vis.gl/react-google-maps';
 import type { Hotspot } from '../engines/co2Calculator';
-import { AlertTriangle, Info } from 'lucide-react';
+import { AlertTriangle, Info, X } from 'lucide-react';
 
 interface Props {
   hotspot: Hotspot;
@@ -47,6 +47,10 @@ export const HotspotPopup: React.FC<Props> = ({ hotspot, onClose }) => {
             {hotspot.cluster === 'High' ? <AlertTriangle className="text-[#ff073a] w-5 h-5 animate-pulse"/> : <Info className="text-[#00f3ff] w-5 h-5"/>}
             <h3 className="font-bold text-sm tracking-widest uppercase text-white/90">Sector {hotspot.id}</h3>
           </div>
+
+          <button onClick={onClose} className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors cursor-pointer z-50">
+             <X className="w-5 h-5" />
+          </button>
           
           <div className="flex justify-between items-center mb-5 bg-white/5 rounded-lg p-3 border border-white/5">
             <span className="text-white/60 text-xs font-semibold tracking-wide">REAL-TIME AQI</span>
