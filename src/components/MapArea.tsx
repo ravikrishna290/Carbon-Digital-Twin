@@ -1,10 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { APIProvider, Map, AdvancedMarker } from '@vis.gl/react-google-maps';
-import type { MapMouseEvent } from '@vis.gl/react-google-maps';
+import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
 import type { Hotspot, Intervention } from '../engines/co2Calculator';
 import { INTERVENTION_SPECS } from '../engines/co2Calculator';
 import { HotspotPopup } from './HotspotPopup';
-import { Droplet, Leaf, Wind } from 'lucide-react';
 import * as Cesium from 'cesium';
 import "cesium/Build/Cesium/Widgets/widgets.css";
 
@@ -245,16 +243,18 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
     };
   }, [viewMode]);
 
-  const handleMapClick = (e: MapMouseEvent) => {
+  const handleMapClick = (e: any) => {
     if (isPlacing && e.detail.latLng) {
       onMapClick(e.detail.latLng.lat, e.detail.latLng.lng);
     }
   };
 
-  const getInterventionIcon = (type: string) => {
-    if (type === 'CaptureUnit') return <Wind className="w-4 h-4 text-black" />;
-    if (type === 'VerticalGarden') return <Leaf className="w-4 h-4 text-black" />;
-    return <Droplet className="w-4 h-4 text-black" />;
+  const getMarkerSvg = (color: string, size: number, glow: boolean) => {
+    const c = color.replace('#', '%23');
+    if (glow) {
+      return `data:image/svg+xml;charset=UTF-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"%3E%3Cdefs%3E%3Cfilter id="glow" x="-50%25" y="-50%25" width="200%25" height="200%25"%3E%3CfeGaussianBlur stdDeviation="6" result="coloredBlur"/%3E%3CfeMerge%3E%3CfeMergeNode in="coloredBlur"/%3E%3CfeMergeNode in="SourceGraphic"/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx="30" cy="30" r="${size}" fill="${c}" filter="url(%23glow)" stroke="white" stroke-width="1.5"/%3E%3C/svg%3E`;
+    }
+    return `data:image/svg+xml;charset=UTF-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"%3E%3Ccircle cx="15" cy="15" r="${size}" fill="${c}" stroke="%231f2937" stroke-width="2"/%3E%3C/svg%3E`;
   };
 
   return (
@@ -263,31 +263,39 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
         apiKey ? (
           <div className="w-full h-full relative">
             <APIProvider apiKey={apiKey}>
-              <Map mapId="d2c0b5c1c4f0f295" defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
+              <Map defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
                 <div className="absolute inset-0 pointer-events-none z-[500]"><canvas id="wind-canvas" className="w-full h-full"></canvas></div>
                 {anomalyLocation && showMarkers && (
-                  <AdvancedMarker position={{ lat: anomalyLocation.lat, lng: anomalyLocation.lng }} zIndex={999}>
-                    <div className="relative flex items-center justify-center">
-                        <div className="absolute w-[120px] h-[120px] bg-red-600/20 rounded-full animate-ping border-2 border-red-500/50"></div>
-                        <div className="w-4 h-4 bg-red-600 rounded-full shadow-[0_0_20px_#ef4444] animate-pulse"></div>
-                    </div>
-                  </AdvancedMarker>
+                  <Marker 
+                    position={{ lat: anomalyLocation.lat, lng: anomalyLocation.lng }} 
+                    zIndex={999}
+                    icon={{
+                      url: getMarkerSvg('#ff0000', 8, true),
+                      anchor: { x: 30, y: 30 } as any
+                    }}
+                  />
                 )}
                 {showHeatmap && hotspots.map((hs) => (
-                  <AdvancedMarker key={hs.id} position={{ lat: hs.lat, lng: hs.lng }} onClick={() => setSelectedHotspot(hs)}>
-                    <div className="relative flex items-center justify-center cursor-pointer transition-all hover:scale-150 group">
-                      <div className="absolute rounded-full opacity-60 blur-lg pointer-events-none transition-all duration-1000 group-hover:opacity-100" style={{ width: '42px', height: '42px', backgroundColor: hs.color }}></div>
-                      <div className="relative rounded-full shadow-[0_0_12px_currentColor] border border-white/40 z-10" style={{ width: '6px', height: '6px', backgroundColor: hs.color, color: hs.color }}></div>
-                    </div>
-                  </AdvancedMarker>
+                  <Marker 
+                    key={hs.id} 
+                    position={{ lat: hs.lat, lng: hs.lng }} 
+                    onClick={() => setSelectedHotspot(hs)}
+                    icon={{
+                      url: getMarkerSvg(hs.color, hs.cluster === 'High' ? 10 : hs.cluster === 'Medium' ? 7 : 4, true),
+                      anchor: { x: 30, y: 30 } as any
+                    }}
+                  />
                 ))}
                 {showMarkers && interventions.map((inv) => (
-                  <AdvancedMarker key={inv.id} position={{ lat: inv.lat, lng: inv.lng }} zIndex={50}>
-                    <div className="relative flex items-center justify-center transform scale-110">
-                       <div className="absolute rounded-full animate-ping opacity-60" style={{ width: '50px', height: '50px', backgroundColor: INTERVENTION_SPECS[inv.type].color }}></div>
-                       <div className="w-8 h-8 rounded-full border-2 border-[#1f2937] flex items-center justify-center shadow-[0_0_15px_currentColor] z-20" style={{ backgroundColor: INTERVENTION_SPECS[inv.type].color, color: INTERVENTION_SPECS[inv.type].color }}>{getInterventionIcon(inv.type)}</div>
-                    </div>
-                  </AdvancedMarker>
+                  <Marker 
+                    key={inv.id} 
+                    position={{ lat: inv.lat, lng: inv.lng }} 
+                    zIndex={50}
+                    icon={{
+                      url: getMarkerSvg(INTERVENTION_SPECS[inv.type].color, 12, false),
+                      anchor: { x: 15, y: 15 } as any
+                    }}
+                  />
                 ))}
                 {selectedHotspot && showHeatmap && <HotspotPopup hotspot={selectedHotspot} onClose={() => setSelectedHotspot(null)} />}
               </Map>
