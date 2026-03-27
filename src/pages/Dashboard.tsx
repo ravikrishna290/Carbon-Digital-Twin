@@ -28,7 +28,7 @@ export const Dashboard = () => {
     
     const interval = setInterval(async () => {
       try {
-        const liveData = await fetchLiveRealTimeData(hotspotsRef.current, interventions);
+        const liveData = await fetchLiveRealTimeData(hotspotsRef.current);
         const anomaly = detectAnomaly(liveData);
         setActiveAlert(anomaly.active ? anomaly : null);
         

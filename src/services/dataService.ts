@@ -1,5 +1,4 @@
-import { determineCluster, getClusterColor } from '../engines/co2Calculator';
-import type { Hotspot, Intervention } from '../engines/co2Calculator';
+import type { Hotspot } from '../engines/co2Calculator';
 
 // Chennai Center
 const CITY_CENTER = { lat: 13.0827, lng: 80.2707 };
@@ -31,11 +30,13 @@ export const generateInitialHotspots = (): Hotspot[] => {
         
         hotspots.push({
             id: `node-${idCounter++}`,
-            name: `${loc.name} Hub Node ${i+1}`,
             lat: loc.lat + offsetLat,
             lng: loc.lng + offsetLng,
             basePollution: Math.min(100, pollution),
             traffic: Math.min(100, traffic),
+            weatherImpact: 50,
+            greenEffect: 50,
+            co2Score: 0,
             cluster: pollution > 80 ? 'High' : pollution > 50 ? 'Medium' : 'Low',
             color: pollution > 80 ? '#ff073a' : pollution > 50 ? '#ffaa00' : '#39ff14'
         });
@@ -50,11 +51,13 @@ export const generateInitialHotspots = (): Hotspot[] => {
       
       hotspots.push({
           id: `node-${idCounter++}`,
-          name: `City Wide Sensor ${idCounter}`,
           lat: CITY_CENTER.lat + offsetLat,
           lng: CITY_CENTER.lng + offsetLng,
           basePollution: pollution,
           traffic: 20 + (Math.random() * 40),
+          weatherImpact: 50,
+          greenEffect: 50,
+          co2Score: 0,
           cluster: pollution > 80 ? 'High' : pollution > 50 ? 'Medium' : 'Low',
           color: pollution > 80 ? '#ff073a' : pollution > 50 ? '#ffaa00' : '#39ff14'
       });
@@ -83,24 +86,23 @@ export const detectAnomaly = (hotspots: Hotspot[]): { active: boolean; location?
   return { active: false, value: currentAvg };
 };
 
-export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[], interventions: Intervention[]): Promise<Hotspot[]> => {
+export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[]): Promise<Hotspot[]> => {
   let centerPollution = -1;
   let centerTraffic = -1;
 
   try {
-    // 1. Fetch OpenAQ for Chennai
-    const aqRes = await fetch(`https://api.openaq.org/v2/latest?coordinates=${CITY_CENTER.lat},${CITY_CENTER.lng}&radius=25000&limit=1`, {
-        headers: { "X-API-Key": import.meta.env.VITE_OPENAQ_KEY || '' }
-    });
-    if(aqRes.ok) {
-        const aqData = await aqRes.json();
-        if (aqData.results && aqData.results.length > 0) {
-            const pmData = aqData.results[0].measurements.find((m: any) => m.parameter.includes('pm2') || m.parameter.includes('pm1'));
-            if (pmData) centerPollution = Math.min(100, Math.max(10, pmData.value)); 
+    // 1. Fetch OpenWeather Air Pollution API for Chennai (No CORS issues)
+    const owRes = await fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${CITY_CENTER.lat}&lon=${CITY_CENTER.lng}&appid=${import.meta.env.VITE_OPENWEATHER_KEY || ''}`);
+    if(owRes.ok) {
+        const owData = await owRes.json();
+        if (owData.list && owData.list.length > 0) {
+            // Map OpenWeather PM2.5 to our 0-100 scale (PM2.5 values > 75 is typically poor)
+            const pm25 = owData.list[0].components.pm2_5;
+            centerPollution = Math.min(100, Math.max(10, pm25 * 1.5)); 
         }
     }
 
-    // 2. Fetch TomTom for Chennai
+    // 2. Fetch TomTom for Chennai Traffic
     const trafficRes = await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${CITY_CENTER.lat},${CITY_CENTER.lng}&key=${import.meta.env.VITE_TOMTOM_KEY || ''}`);
     if(trafficRes.ok) {
         const tData = await trafficRes.json();
@@ -114,15 +116,17 @@ export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[], interven
   }
 
   // Physics-based fluctuation engine applied to all 80+ nodes
+  // Hooks into REAL-TIME API if successfully fetched, otherwise drifts
   return currentHotspots.map((hs) => {
     const fluctuate = (val: number, centerVal: number, scale: number) => {
-      let base = centerVal !== -1 ? (val * 0.8 + centerVal * 0.2) : val;
+      // If centerVal exists from Live API, bias strongly towards real-time API state
+      let base = centerVal !== -1 ? (val * 0.7 + centerVal * 0.3) : val;
       let newVal = base + (Math.random() * scale - scale/2);
       return Math.max(10, Math.min(100, newVal));
     };
 
-    const newPollution = fluctuate(hs.basePollution, centerPollution, 10);
-    const newTraffic = fluctuate(hs.traffic, centerTraffic, 18);
+    const newPollution = fluctuate(hs.basePollution, centerPollution, 8);
+    const newTraffic = fluctuate(hs.traffic, centerTraffic, 12);
     
     // Recalculate color based on new local pollution
     // Higher precision thresholds for the "Masterpiece" dense map

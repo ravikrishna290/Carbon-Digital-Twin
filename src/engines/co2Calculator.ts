@@ -30,35 +30,45 @@ export const INTERVENTION_SPECS = {
 
 export const generateChennaiHotspots = (): Hotspot[] => {
   const points: Hotspot[] = [];
-  const BASE_LAT = 13.0827;
-  const BASE_LNG = 80.2707;
-  
-  // High-Density Node Cloud (80+ Nodes)
+  // High-Density Node Cloud bounded tightly to Chennai landmass
   for (let i = 0; i < 85; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const radius = Math.random() * 0.15; // wide coverage for Chennai
-    const lat = BASE_LAT + Math.cos(angle) * radius;
-    const lng = BASE_LNG + Math.sin(angle) * radius;
+    // Chennai bounds roughly:
+    // Lat: 12.85 to 13.20 (North to South)
+    // Lng: 80.15 to 80.28 (West to East Coastline)
+    const lat = 12.85 + Math.random() * (13.20 - 12.85);
+    const lng = 80.12 + Math.random() * (80.28 - 80.12);
     
-    const traffic = Math.random() * 100;
-    const basePollution = 40 + Math.random() * 60;
+    const traffic = 30 + Math.random() * 60;
     
-    // Cubic Falloff Simulation for organic blobs
-    const distanceToCenter = Math.sqrt(Math.pow(lat - BASE_LAT, 2) + Math.pow(lng - BASE_LNG, 2));
-    const falloff = Math.max(0, 1 - Math.pow(distanceToCenter / 0.15, 3));
-    const pollutionValue = basePollution * falloff;
+    // Create organic clusters based on proximity to 3 major industrial zones
+    const zones = [
+        { lat: 13.16, lng: 80.26, intensity: 90 }, // Manali
+        { lat: 13.08, lng: 80.27, intensity: 75 }, // George Town
+        { lat: 12.98, lng: 80.22, intensity: 85 }  // Guindy
+    ];
+    
+    let basePollution = 30 + Math.random() * 20; // Background baseline
+    zones.forEach(z => {
+      const dist = Math.sqrt(Math.pow(lat - z.lat, 2) + Math.pow(lng - z.lng, 2));
+      // Additive Gaussian plume cluster intensity
+      if (dist < 0.08) {
+         basePollution += (1 - dist/0.08) * z.intensity * (0.5 + Math.random()*0.5);
+      }
+    });
+    
+    basePollution = Math.min(100, Math.max(10, basePollution));
 
     points.push({
       id: `hs-${i}`,
       lat,
       lng,
       traffic,
-      weatherImpact: Math.random() * 100, // Placeholder
-      greenEffect: Math.random() * 100, // Placeholder
-      co2Score: 0, // Will be calculated later
-      basePollution: pollutionValue,
-      color: pollutionValue > 80 ? '#ff073a' : pollutionValue > 50 ? '#ffaa00' : '#39ff14',
-      cluster: pollutionValue > 80 ? 'High' : pollutionValue > 50 ? 'Medium' : 'Low'
+      weatherImpact: Math.random() * 100, 
+      greenEffect: Math.random() * 100, 
+      co2Score: 0, 
+      basePollution: basePollution,
+      color: basePollution > 75 ? '#ff073a' : basePollution > 45 ? '#ffaa00' : '#39ff14',
+      cluster: basePollution > 75 ? 'High' : basePollution > 45 ? 'Medium' : 'Low'
     });
   }
   return points;
