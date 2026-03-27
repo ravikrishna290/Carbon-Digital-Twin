@@ -261,9 +261,9 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
     <div className={`flex-1 relative bg-[#0a0a0f] ${isPlacing ? 'cursor-crosshair' : ''}`}>
       {viewMode === '2D' ? (
         apiKey ? (
-          <div className="w-full h-full relative">
+          <div className="w-full h-full relative" style={{ minHeight: '100vh' }}>
             <APIProvider apiKey={apiKey}>
-              <Map defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
+              <Map style={{ width: '100%', height: '100vh' }} defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
                 <div className="absolute inset-0 pointer-events-none z-[500]"><canvas id="wind-canvas" className="w-full h-full"></canvas></div>
                 {anomalyLocation && showMarkers && (
                   <Marker 
