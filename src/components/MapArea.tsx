@@ -4,7 +4,7 @@ import type { MapMouseEvent } from '@vis.gl/react-google-maps';
 import type { Hotspot, Intervention } from '../engines/co2Calculator';
 import { INTERVENTION_SPECS } from '../engines/co2Calculator';
 import { HotspotPopup } from './HotspotPopup';
-import { Droplet, Leaf, Wind, Maximize2, Layers } from 'lucide-react';
+import { Droplet, Leaf, Wind } from 'lucide-react';
 import * as Cesium from 'cesium';
 import "cesium/Build/Cesium/Widgets/widgets.css";
 
@@ -17,26 +17,29 @@ interface MapAreaProps {
   onMapClick: (lat: number, lng: number) => void;
   isPlacing: boolean;
   anomalyLocation?: { lat: number, lng: number };
+  showHeatmap: boolean;
+  showWindy: boolean;
+  showMarkers: boolean;
+  viewMode: '2D' | '3D';
 }
 
-export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomalyLocation }: MapAreaProps) => {
+export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomalyLocation, showHeatmap, showWindy, showMarkers, viewMode }: MapAreaProps) => {
   const [selectedHotspot, setSelectedHotspot] = useState<Hotspot | null>(null);
-  const [viewMode, setViewMode] = useState<'2D' | '3D'>('2D');
   const cesiumContainerRef = useRef<HTMLDivElement>(null);
   const cesiumViewerRef = useRef<Cesium.Viewer | null>(null);
   const hotspotsEntityRef = useRef<Cesium.Entity[]>([]);
   const anomalyRingRef = useRef<Cesium.Entity | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_KEY || "";
 
   // 1. Wind Particle Animation Logic (2D Overlay)
   useEffect(() => {
-    if (viewMode === '2D') {
-      const canvas = document.getElementById('wind-canvas') as HTMLCanvasElement;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+    const canvas = document.getElementById('wind-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    if (viewMode === '2D' && showWindy) {
 
       let animationFrameId: number;
       const particles: { x: number, y: number, v: number, l: number }[] = [];
@@ -84,8 +87,10 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
         cancelAnimationFrame(animationFrameId);
         window.removeEventListener('resize', resize);
       };
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
-  }, [viewMode]);
+  }, [viewMode, showWindy]);
 
   // 2. Heatmap & Anomaly Synchronization for 3D View
   useEffect(() => {
@@ -96,7 +101,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
         hotspotsEntityRef.current.forEach(e => viewer.entities.remove(e));
         hotspotsEntityRef.current = [];
 
-        if (anomalyLocation && !anomalyRingRef.current) {
+        if (anomalyLocation && !anomalyRingRef.current && showMarkers) {
              anomalyRingRef.current = viewer.entities.add({
                 position: Cesium.Cartesian3.fromDegrees(anomalyLocation.lng, anomalyLocation.lat),
                 ellipse: {
@@ -109,12 +114,13 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
                     heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
                 }
              });
-        } else if (!anomalyLocation && anomalyRingRef.current) {
+        } else if ((!anomalyLocation || !showMarkers) && anomalyRingRef.current) {
             viewer.entities.remove(anomalyRingRef.current);
             anomalyRingRef.current = null;
         }
 
-      hotspots.forEach((hs, index) => {
+      if (showHeatmap) {
+        hotspots.forEach((hs, index) => {
           const position = Cesium.Cartesian3.fromDegrees(hs.lng, hs.lat);
           
           // 1. High-fidelity Glowing Circles
@@ -191,10 +197,11 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
                 });
           }
           hotspotsEntityRef.current.push(ellipse);
-      });
+        });
+      }
       viewer.entities.resumeEvents();
     }
-  }, [hotspots, viewMode, anomalyLocation]);
+  }, [hotspots, viewMode, anomalyLocation, showHeatmap, showMarkers]);
 
   // 3. Initialize Cesium 3D Viewer
   useEffect(() => {
@@ -252,18 +259,13 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
 
   return (
     <div className={`flex-1 relative bg-[#0a0a0f] ${isPlacing ? 'cursor-crosshair' : ''}`}>
-      <div className="absolute top-6 left-6 z-[1000] flex gap-2">
-        <button onClick={() => setViewMode('2D')} className={`px-4 py-2 rounded-lg border backdrop-blur-md flex items-center gap-2 ${viewMode === '2D' ? 'bg-cyan-500/20 border-cyan-500 text-cyan-400' : 'bg-white/5 border-white/10 text-gray-400'}`}><Layers className="w-4 h-4" /> 2D View</button>
-        <button onClick={() => setViewMode('3D')} className={`px-4 py-2 rounded-lg border backdrop-blur-md flex items-center gap-2 ${viewMode === '3D' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400' : 'bg-white/5 border-white/10 text-gray-400'}`}><Maximize2 className="w-4 h-4" /> 3D Twin</button>
-      </div>
-
       {viewMode === '2D' ? (
         apiKey ? (
           <div className="w-full h-full relative">
             <APIProvider apiKey={apiKey}>
-              <Map defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
-                <div className="absolute inset-0 pointer-events-none z-[500] opacity-30"><canvas id="wind-canvas" className="w-full h-full"></canvas></div>
-                {anomalyLocation && (
+              <Map mapId="DEMO_MAP_ID" defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
+                <div className="absolute inset-0 pointer-events-none z-[500]"><canvas id="wind-canvas" className="w-full h-full"></canvas></div>
+                {anomalyLocation && showMarkers && (
                   <AdvancedMarker position={{ lat: anomalyLocation.lat, lng: anomalyLocation.lng }} zIndex={999}>
                     <div className="relative flex items-center justify-center">
                         <div className="absolute w-[120px] h-[120px] bg-red-600/20 rounded-full animate-ping border-2 border-red-500/50"></div>
@@ -271,7 +273,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
                     </div>
                   </AdvancedMarker>
                 )}
-                {hotspots.map((hs) => (
+                {showHeatmap && hotspots.map((hs) => (
                   <AdvancedMarker key={hs.id} position={{ lat: hs.lat, lng: hs.lng }} onClick={() => setSelectedHotspot(hs)}>
                     <div className="relative flex items-center justify-center cursor-pointer transition-all hover:scale-150 group">
                       <div className="absolute rounded-full opacity-60 blur-lg pointer-events-none transition-all duration-1000 group-hover:opacity-100" style={{ width: '42px', height: '42px', backgroundColor: hs.color }}></div>
@@ -279,7 +281,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
                     </div>
                   </AdvancedMarker>
                 ))}
-                {interventions.map((inv) => (
+                {showMarkers && interventions.map((inv) => (
                   <AdvancedMarker key={inv.id} position={{ lat: inv.lat, lng: inv.lng }} zIndex={50}>
                     <div className="relative flex items-center justify-center transform scale-110">
                        <div className="absolute rounded-full animate-ping opacity-60" style={{ width: '50px', height: '50px', backgroundColor: INTERVENTION_SPECS[inv.type].color }}></div>
@@ -287,7 +289,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
                     </div>
                   </AdvancedMarker>
                 ))}
-                {selectedHotspot && <HotspotPopup hotspot={selectedHotspot} onClose={() => setSelectedHotspot(null)} />}
+                {selectedHotspot && showHeatmap && <HotspotPopup hotspot={selectedHotspot} onClose={() => setSelectedHotspot(null)} />}
               </Map>
             </APIProvider>
           </div>

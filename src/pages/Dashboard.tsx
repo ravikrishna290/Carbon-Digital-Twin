@@ -15,6 +15,10 @@ export const Dashboard = () => {
   const [isPlacing, setIsPlacing] = useState(false);
   const [activeAlert, setActiveAlert] = useState<{ active: boolean; location?: { lat: number, lng: number }; value: number } | null>(null);
   const [showEcosystem, setShowEcosystem] = useState(false);
+  const [showHeatmap, setShowHeatmap] = useState(true);
+  const [showWindy, setShowWindy] = useState(false);
+  const [showMarkers, setShowMarkers] = useState(true);
+  const [viewMode, setViewMode] = useState<'2D' | '3D'>('2D');
   const hotspotsRef = useRef<Hotspot[]>([]);
 
   useEffect(() => {
@@ -73,6 +77,10 @@ export const Dashboard = () => {
             onMapClick={handleMapClick}
             isPlacing={isPlacing}
             anomalyLocation={activeAlert?.location}
+            showHeatmap={showHeatmap}
+            showWindy={showWindy}
+            showMarkers={showMarkers}
+            viewMode={viewMode}
           />
           
           {/* Top Overlays */}
@@ -88,10 +96,16 @@ export const Dashboard = () => {
             
             {/* 2D/3D Toggles */}
             <div className="flex gap-2 pointer-events-auto">
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold border border-blue-500 shadow-lg flex items-center gap-2">
+              <button 
+                onClick={() => setViewMode('2D')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold shadow-lg flex items-center gap-2 transition-colors ${viewMode === '2D' ? 'bg-blue-600 text-white border border-blue-500' : 'bg-[#181a20]/90 text-gray-400 border border-[#2d3342] hover:text-white backdrop-blur'}`}
+              >
                 <MapIcon className="w-4 h-4" /> 2D Map
               </button>
-              <button className="bg-[#181a20]/90 text-gray-400 hover:text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#2d3342] shadow-lg flex items-center gap-2 backdrop-blur transition-colors">
+              <button 
+                onClick={() => setViewMode('3D')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold shadow-lg flex items-center gap-2 transition-colors ${viewMode === '3D' ? 'bg-emerald-600 text-white border border-emerald-500' : 'bg-[#181a20]/90 text-gray-400 border border-[#2d3342] hover:text-white backdrop-blur'}`}
+              >
                 <Layers className="w-4 h-4" /> 3D Twin
               </button>
             </div>
@@ -99,13 +113,22 @@ export const Dashboard = () => {
 
           {/* Top Center-Right Toggles */}
           <div className="absolute top-4 left-1/2 -translate-x-1/2 flex bg-[#181a20]/90 backdrop-blur rounded-xl border border-[#2d3342] p-1 shadow-lg pointer-events-auto">
-             <button className="px-4 py-1.5 bg-[#f97316] text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-2">
+             <button 
+               onClick={() => setShowHeatmap(!showHeatmap)}
+               className={`px-4 py-1.5 rounded-lg text-xs font-bold shadow-md flex items-center gap-2 transition-colors ${showHeatmap ? 'bg-[#f97316] text-white' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+             >
                <Activity className="w-3 h-3" /> Heatmap
              </button>
-             <button className="px-4 py-1.5 text-gray-400 hover:text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors">
+             <button 
+               onClick={() => setShowWindy(!showWindy)}
+               className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${showWindy ? 'bg-cyan-600 text-white' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+             >
                <Wind className="w-3 h-3" /> Windy
              </button>
-             <button className="px-4 py-1.5 text-gray-400 hover:text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors">
+             <button 
+               onClick={() => setShowMarkers(!showMarkers)}
+               className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${showMarkers ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+             >
                <MapIcon className="w-3 h-3" /> Markers
              </button>
           </div>
