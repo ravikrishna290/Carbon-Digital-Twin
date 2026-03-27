@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowLeft, Globe2, Activity, Shield, Users } from 'lucide-react';
+import { ArrowLeft, Activity } from 'lucide-react';
 import type { PageRoute } from '../App';
 
 interface AboutUsProps {
@@ -12,16 +12,28 @@ export const AboutUs: React.FC<AboutUsProps> = ({ onNavigate }) => {
   const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
 
   return (
-    <div className="min-h-screen bg-[#07070a] text-[#e5e2e1] font-sans selection:bg-[#00f2ff] selection:text-[#002022] overflow-x-hidden">
+    <div className="min-h-screen bg-[#050508] text-[#e5e2e1] font-sans selection:bg-[#00f2ff] selection:text-[#002022] overflow-x-hidden">
       
       {/* Parallax Background */}
       <motion.div 
         style={{ y: backgroundY }}
         className="fixed inset-0 z-0 pointer-events-none"
       >
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center opacity-30 mix-blend-screen"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07070a] via-[#07070a]/80 to-[#07070a]"></div>
-        <div className="absolute inset-0 bg-[#00f2ff]/5 mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center opacity-40 mix-blend-screen"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050508]/60 via-[#050508]/80 to-[#050508]"></div>
+        
+        {/* Animated Background Orbs */}
+        <motion.div 
+          animate={{ scale: [1, 1.2, 1], opacity: [0.15, 0.3, 0.15] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-10 left-10 w-[600px] h-[600px] bg-cyan-600/30 rounded-full blur-[120px]"
+        />
+        <motion.div 
+          animate={{ scale: [1, 1.3, 1], opacity: [0.1, 0.2, 0.1] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          className="absolute bottom-20 right-20 w-[800px] h-[800px] bg-emerald-600/20 rounded-full blur-[150px]"
+        />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.04] mix-blend-overlay"></div>
       </motion.div>
 
       {/* Nav */}
@@ -68,12 +80,22 @@ export const AboutUs: React.FC<AboutUsProps> = ({ onNavigate }) => {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
-            className="md:col-span-8 rounded-[3rem] overflow-hidden relative border border-white/10 group"
+            className="md:col-span-8 rounded-[3rem] overflow-hidden relative border border-white/20 group shadow-[0_0_50px_rgba(0,242,255,0.1)]"
           >
-            <img src="https://images.unsplash.com/photo-1549487211-5321689df9c2?q=80&w=2600&auto=format&fit=crop" alt="Cityscape Network" className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-[2s]"/>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-12">
-               <h3 className="text-4xl font-bold text-white">Connecting Urban Grids</h3>
+            <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2070&auto=format&fit=crop" alt="Cityscape Network" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s]"/>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-12">
+               <motion.div 
+                 initial={{ opacity: 0, y: 20 }}
+                 whileInView={{ opacity: 1, y: 0 }}
+                 transition={{ delay: 0.3 }}
+                 className="inline-block px-3 py-1 bg-[#00f2ff]/20 text-[#00f2ff] border border-[#00f2ff]/30 rounded-full text-xs font-bold uppercase tracking-widest mb-4 w-max"
+               >
+                 Core Infrastructure
+               </motion.div>
+               <h3 className="text-5xl font-black text-white drop-shadow-xl">Connecting Urban Grids</h3>
             </div>
+            {/* Animated Glow Border */}
+            <div className="absolute inset-0 border-2 border-transparent group-hover:border-[#00f2ff]/50 rounded-[3rem] transition-colors duration-700 pointer-events-none"></div>
           </motion.div>
           <div className="md:col-span-4 flex flex-col gap-6">
             <motion.div 
@@ -81,22 +103,36 @@ export const AboutUs: React.FC<AboutUsProps> = ({ onNavigate }) => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ delay: 0.2, duration: 0.8 }}
-              className="flex-1 rounded-[3rem] overflow-hidden relative border border-white/10 group"
+              className="flex-1 rounded-[3rem] overflow-hidden relative border border-white/20 group shadow-[0_0_30px_rgba(97,255,151,0.1)]"
             >
-              <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop" alt="Server Hardware" className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-[2s] grayscale contrast-125"/>
-              <div className="absolute inset-0 bg-[#00f2ff]/20 mix-blend-color"></div>
+              <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2000&auto=format&fit=crop" alt="Neural Network" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[2s]"/>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8">
+                 <h4 className="text-2xl font-bold text-white">Neural Processing</h4>
+              </div>
             </motion.div>
             <motion.div 
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ delay: 0.4, duration: 0.8 }}
-              className="flex-1 rounded-[3rem] overflow-hidden relative border border-white/10 group bg-[#111119] flex items-center justify-center p-8 text-center"
+              className="flex-1 rounded-[3rem] overflow-hidden relative border border-white/20 group bg-gradient-to-br from-[#111119] to-[#0a0a0f] flex items-center justify-center p-8 text-center shadow-[0_0_30px_rgba(255,255,255,0.05)]"
             >
-              <div>
-                <Activity className="w-12 h-12 text-[#61ff97] mx-auto mb-4" />
-                <div className="text-sm font-bold text-white/50 uppercase tracking-widest mb-2">Platform Engine</div>
-                <div className="text-3xl font-black text-white">V3.0.4</div>
+              <motion.div 
+                animate={{ rotate: 360 }}
+                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-0 bg-[conic-gradient(from_0deg,transparent_0_340deg,rgba(0,242,255,0.3)_360deg)]"
+              />
+              <div className="absolute inset-[2px] bg-[#111119] rounded-[3rem] z-10"></div>
+              
+              <div className="relative z-20">
+                <motion.div
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  <Activity className="w-16 h-16 text-[#61ff97] mx-auto mb-6 drop-shadow-[0_0_15px_rgba(97,255,151,0.5)]" />
+                </motion.div>
+                <div className="text-sm font-bold text-white/70 uppercase tracking-[0.2em] mb-2">Platform Engine</div>
+                <div className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">V3.0.4</div>
               </div>
             </motion.div>
           </div>

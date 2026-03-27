@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, Activity, Play, Info } from 'lucide-react';
+import { ArrowLeft, Info } from 'lucide-react';
 import type { PageRoute } from '../App';
 
 interface HowItWorksProps {
@@ -72,19 +72,21 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
   const activeContent = layersInfo[activeLayer];
 
   return (
-    <div className="min-h-screen bg-[#050510] text-[#e5e2e1] font-sans selection:bg-[#c974ff] selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#050508] text-[#e5e2e1] font-sans selection:bg-[#c974ff] selection:text-white overflow-x-hidden">
       {/* Dynamic Background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[#050510]"></div>
+        <div className="absolute inset-0 bg-[#050508]"></div>
         {/* Animated Orbs based on active layer */}
         <motion.div 
           animate={{ 
-            backgroundColor: activeLayer === 'data' ? 'rgba(196, 56, 255, 0.15)' : activeLayer === 'intelligence' ? 'rgba(56, 255, 196, 0.15)' : 'rgba(56, 156, 255, 0.15)',
+            backgroundColor: activeLayer === 'data' ? 'rgba(196, 56, 255, 0.25)' : activeLayer === 'intelligence' ? 'rgba(56, 255, 196, 0.25)' : 'rgba(56, 156, 255, 0.25)',
             scale: [1, 1.2, 1] 
           }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-0 right-1/4 w-[800px] h-[800px] rounded-full blur-[150px]"
         />
+        {/* Grid Overlay */}
+        <div className="absolute inset-0 bg-[url('https://transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay"></div>
       </div>
 
