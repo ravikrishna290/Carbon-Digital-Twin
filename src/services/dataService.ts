@@ -98,7 +98,7 @@ export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[]): Promise
             if (owData.list && owData.list.length > 0) {
                 const pm25 = owData.list[0].components.pm2_5;
                 centerPollution = Math.min(100, Math.max(10, pm25 * 1.5)); 
-            }
+              }
         });
 
     // 2. Fetch OpenAQ API for specific station data 

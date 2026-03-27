@@ -9,7 +9,11 @@ import { generateStrategyReport } from '../services/reportService';
 import { Wind, Map as MapIcon, Layers, Activity } from 'lucide-react';
 import { VendorDashboard } from '../components/VendorDashboard';
 
-export const Dashboard = () => {
+interface DashboardProps {
+  onNavigate?: (page: 'landing' | 'about' | 'how-it-works' | 'partners' | 'dashboard') => void;
+}
+
+export const Dashboard = ({ onNavigate }: DashboardProps) => {
   const [hotspots, setHotspots] = useState<Hotspot[]>([]);
   const [interventions, setInterventions] = useState<Intervention[]>([]);
   const [isPlacing, setIsPlacing] = useState(false);
@@ -68,7 +72,10 @@ export const Dashboard = () => {
         LeftPanel and RightPanel are fixed on sides.
       */}
       <div className="flex w-full h-full relative z-10">
-        <LeftPanel onShowEcosystem={() => setShowEcosystem(true)} />
+        <LeftPanel 
+           onShowEcosystem={() => setShowEcosystem(true)} 
+           onHome={() => onNavigate?.('landing')}
+        />
         
         <div className="flex-1 relative">
           <MapArea 

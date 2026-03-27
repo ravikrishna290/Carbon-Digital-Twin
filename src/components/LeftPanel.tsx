@@ -8,9 +8,10 @@ import {
 
 interface LeftPanelProps {
   onShowEcosystem: () => void;
+  onHome?: () => void;
 }
 
-export const LeftPanel: React.FC<LeftPanelProps> = ({ onShowEcosystem }) => {
+export const LeftPanel: React.FC<LeftPanelProps> = ({ onShowEcosystem, onHome }) => {
   return (
     <div className="w-64 bg-[#111216] border-r border-[#1f2937] flex flex-col h-full shadow-[5px_0_30px_rgba(0,0,0,0.5)] z-20 font-inter">
       {/* 
@@ -19,10 +20,13 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({ onShowEcosystem }) => {
         Actually, let's put it here at the top of the LeftPanel since it aligns nicely.
         Wait, in the image, "CarbonTwin Engine" is literally top-left.
       */}
-      <div className="p-5 flex items-center gap-3 border-b border-[#1f2937]">
+      <button 
+        onClick={onHome}
+        className="p-5 flex items-center gap-3 border-b border-[#1f2937] hover:bg-white/5 transition-colors cursor-pointer w-full text-left"
+      >
         <Activity className="w-6 h-6 text-cyan-400" />
         <span className="text-white font-bold text-lg tracking-wide">CarbonTwin Engine</span>
-      </div>
+      </button>
 
       <div className="p-5 space-y-4 border-b border-[#1f2937]">
         <div className="flex justify-between items-center">

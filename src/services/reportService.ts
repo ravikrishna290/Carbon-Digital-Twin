@@ -41,7 +41,7 @@ export const generateStrategyReport = (hotspots: Hotspot[], interventions: Inter
   });
 
   // 3. Intervention Deployment List
-  doc.text('Approved Mitigation Deployments', 20, doc.lastAutoTable.finalY + 15);
+  doc.text('Approved Mitigation Deployments', 20, (doc as any).lastAutoTable.finalY + 15);
   
   const interventionData = interventions.map((inv, idx) => {
     const spec = INTERVENTION_SPECS[inv.type];
@@ -55,7 +55,7 @@ export const generateStrategyReport = (hotspots: Hotspot[], interventions: Inter
   });
 
   autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 20,
+    startY: (doc as any).lastAutoTable.finalY + 20,
     head: [['#', 'Asset Name', 'Coordinates', 'Est. CapEx', 'Status']],
     body: interventionData.length > 0 ? interventionData : [['-', 'No active interventions', '-', '-', '-']],
     theme: 'grid',
@@ -63,7 +63,7 @@ export const generateStrategyReport = (hotspots: Hotspot[], interventions: Inter
   });
 
   // 4. Financial & ROI Summary
-  const finalY = doc.lastAutoTable.finalY + 15;
+  const finalY = (doc as any).lastAutoTable.finalY + 15;
   doc.setFontSize(12);
   doc.text('ROI & Impact Forecast', 20, finalY);
   doc.setFontSize(9);

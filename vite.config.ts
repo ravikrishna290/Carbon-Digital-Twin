@@ -5,6 +5,7 @@ import cesium from 'vite-plugin-cesium'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/Carbon-Digital-Twin/',
   plugins: [
     react(),
     tailwindcss(),

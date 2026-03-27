@@ -24,7 +24,7 @@ function App() {
           </div>
         </div>
       )}
-      {currentPage === 'dashboard' && <Dashboard />}
+      {currentPage === 'dashboard' && <Dashboard onNavigate={setCurrentPage} />}
     </>
   );
 }
