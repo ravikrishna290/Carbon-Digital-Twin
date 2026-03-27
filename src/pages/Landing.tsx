@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { 
   Settings, 
   Bell,
@@ -10,11 +10,13 @@ import {
   ArrowRight
 } from 'lucide-react';
 
+import type { PageRoute } from '../App';
+
 interface LandingProps {
-  onLaunch: () => void;
+  onNavigate: (page: PageRoute) => void;
 }
 
-export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
+export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
   return (
     <div className="bg-[#131313] text-[#e5e2e1] font-sans selection:bg-[#00f2ff] selection:text-[#002022] overflow-x-hidden min-h-screen">
       {/* TopAppBar */}
@@ -24,9 +26,9 @@ export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
             CarbonTwin AI
           </div>
           <nav className="hidden md:flex items-center gap-8">
-            <a className="font-['Inter'] tracking-tight uppercase text-xs font-bold text-cyan-400 border-b-2 border-cyan-400 pb-1 cursor-pointer active:scale-95 duration-200">About Us</a>
-            <a className="font-['Inter'] tracking-tight uppercase text-xs font-bold text-slate-400 hover:text-white transition-colors cursor-pointer active:scale-95 duration-200">How it Works</a>
-            <a className="font-['Inter'] tracking-tight uppercase text-xs font-bold text-slate-400 hover:text-white transition-colors cursor-pointer active:scale-95 duration-200">Partners</a>
+            <a onClick={() => onNavigate('about')} className="font-['Inter'] tracking-tight uppercase text-xs font-bold text-slate-400 hover:text-white border-b-2 border-transparent hover:border-cyan-400 pb-1 cursor-pointer active:scale-95 transition-all duration-200">About Us</a>
+            <a onClick={() => onNavigate('how-it-works')} className="font-['Inter'] tracking-tight uppercase text-xs font-bold text-slate-400 hover:text-white border-b-2 border-transparent hover:border-cyan-400 pb-1 cursor-pointer active:scale-95 transition-all duration-200">How it Works</a>
+            <a onClick={() => onNavigate('partners')} className="font-['Inter'] tracking-tight uppercase text-xs font-bold text-slate-400 hover:text-white border-b-2 border-transparent hover:border-cyan-400 pb-1 cursor-pointer active:scale-95 transition-all duration-200">Partners</a>
           </nav>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-4 text-slate-400">
@@ -81,7 +83,7 @@ export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
             </p>
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center">
               <button 
-                onClick={onLaunch}
+                onClick={() => onNavigate('dashboard')}
                 className="bg-[#00f2ff] text-[#00363a] font-bold px-10 py-5 rounded-full glow-primary hover:scale-105 active:scale-95 transition-all duration-300 text-lg uppercase tracking-wider"
               >
                 Launch Dashboard
@@ -207,7 +209,7 @@ export const Landing: React.FC<LandingProps> = ({ onLaunch }) => {
                 Navigate the urban landscape through a high-fidelity lens. Understand the pulse of your city's carbon footprint in breathtaking detail.
               </p>
               <button 
-                onClick={onLaunch}
+                onClick={() => onNavigate('dashboard')}
                 className="mt-8 flex items-center gap-3 text-cyan-400 font-bold uppercase tracking-[0.2em] group outline-none"
               >
                 Enter Live View 
