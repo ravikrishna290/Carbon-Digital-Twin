@@ -91,28 +91,44 @@ export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[]): Promise
   let centerTraffic = -1;
 
   try {
-    // 1. Fetch OpenWeather Air Pollution API for Chennai (No CORS issues)
-    const owRes = await fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${CITY_CENTER.lat}&lon=${CITY_CENTER.lng}&appid=${import.meta.env.VITE_OPENWEATHER_KEY || ''}`);
-    if(owRes.ok) {
-        const owData = await owRes.json();
-        if (owData.list && owData.list.length > 0) {
-            // Map OpenWeather PM2.5 to our 0-100 scale (PM2.5 values > 75 is typically poor)
-            const pm25 = owData.list[0].components.pm2_5;
-            centerPollution = Math.min(100, Math.max(10, pm25 * 1.5)); 
-        }
-    }
+    // 1. Fetch OpenWeather Air Pollution API (No CORS issues)
+    const p1 = fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${CITY_CENTER.lat}&lon=${CITY_CENTER.lng}&appid=${import.meta.env.VITE_OPENWEATHER_KEY || ''}`)
+        .then(res => res.json())
+        .then(owData => {
+            if (owData.list && owData.list.length > 0) {
+                const pm25 = owData.list[0].components.pm2_5;
+                centerPollution = Math.min(100, Math.max(10, pm25 * 1.5)); 
+            }
+        });
 
-    // 2. Fetch TomTom for Chennai Traffic
-    const trafficRes = await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${CITY_CENTER.lat},${CITY_CENTER.lng}&key=${import.meta.env.VITE_TOMTOM_KEY || ''}`);
-    if(trafficRes.ok) {
-        const tData = await trafficRes.json();
-        if(tData.flowSegmentData) {
-            const ratio = tData.flowSegmentData.currentSpeed / (tData.flowSegmentData.freeFlowSpeed || 1);
-            centerTraffic = Math.max(0, 100 - (ratio * 100)); 
+    // 2. Fetch OpenAQ API for specific station data 
+    // Safely wrapped incase of aggressive CORS blocks on local host
+    const p2 = fetch(`https://api.openaq.org/v2/latest?coordinates=${CITY_CENTER.lat},${CITY_CENTER.lng}&radius=25000&limit=1`, {
+        headers: { "X-API-Key": import.meta.env.VITE_OPENAQ_KEY || '' }
+    }).then(res => res.json()).then(aqData => {
+        if (aqData.results && aqData.results.length > 0) {
+            const pmData = aqData.results[0].measurements.find((m: any) => m.parameter.includes('pm2') || m.parameter.includes('pm1'));
+            if (pmData && pmData.value > 0) {
+                 // Use OpenAQ reading if valid, otherwise fallback to OW
+                 centerPollution = Math.min(100, Math.max(10, pmData.value));
+            }
         }
-    }
+    });
+
+    // 3. Fetch TomTom for Chennai Traffic
+    const p3 = fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${CITY_CENTER.lat},${CITY_CENTER.lng}&key=${import.meta.env.VITE_TOMTOM_KEY || ''}`)
+        .then(res => res.json())
+        .then(tData => {
+            if(tData.flowSegmentData) {
+                const ratio = tData.flowSegmentData.currentSpeed / (tData.flowSegmentData.freeFlowSpeed || 1);
+                centerTraffic = Math.max(0, 100 - (ratio * 100)); 
+            }
+        });
+
+    // Await all API payloads natively
+    await Promise.allSettled([p1, p2, p3]);
   } catch(err) {
-      console.warn("API Error, providing simulated flux", err);
+      console.warn("API Engine Warning, maintaining existing values", err);
   }
 
   // Physics-based fluctuation engine applied to all 80+ nodes
