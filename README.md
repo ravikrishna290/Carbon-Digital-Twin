@@ -12,6 +12,7 @@
 [![Cesium](https://img.shields.io/badge/CesiumJS-3D_Twin-6CADDE?style=for-the-badge&logo=cesium&logoColor=white)](https://cesium.com)
 [![Gemini AI](https://img.shields.io/badge/Gemini_Pro-AI_Engine-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
 [![License](https://img.shields.io/badge/License-MIT-39ff14?style=for-the-badge)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://carbontwinai.netlify.app/)
 
 ---
 
@@ -280,6 +281,6 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 **Built for Smart Cities · Powered by AI · Designed for Impact**
 
-[🌐 Live Demo](https://github.com/ravikrishna290/Carbon-Digital-Twin) · [📖 Backend API Docs](http://localhost:8000/docs) · [🐛 Report Issues](https://github.com/ravikrishna290/Carbon-Digital-Twin/issues)
+[🌐 Live Demo](https://carbontwinai.netlify.app/) · [📖 Backend API Docs](http://localhost:8000/docs) · [🐛 Report Issues](https://github.com/ravikrishna290/Carbon-Digital-Twin/issues)
 
 </div>
