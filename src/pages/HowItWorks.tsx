@@ -72,34 +72,34 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
   const activeContent = layersInfo[activeLayer];
 
   return (
-    <div className="min-h-screen bg-[#050508] text-[#e5e2e1] font-sans selection:bg-[#c974ff] selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-ecotech-forestblack text-ecotech-cream font-sans selection:bg-ecotech-green selection:text-ecotech-cream overflow-x-hidden">
       {/* Dynamic Background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[#050508]"></div>
+        <div className="absolute inset-0 bg-ecotech-forestblack"></div>
         {/* Animated Orbs based on active layer */}
         <motion.div 
           animate={{ 
-            backgroundColor: activeLayer === 'data' ? 'rgba(196, 56, 255, 0.25)' : activeLayer === 'intelligence' ? 'rgba(56, 255, 196, 0.25)' : 'rgba(56, 156, 255, 0.25)',
+            backgroundColor: activeLayer === 'data' ? 'rgba(40, 111, 52, 0.25)' : activeLayer === 'intelligence' ? 'rgba(228, 222, 190, 0.25)' : 'rgba(250, 249, 240, 0.15)',
             scale: [1, 1.2, 1] 
           }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-0 right-1/4 w-[800px] h-[800px] rounded-full blur-[150px]"
         />
         {/* Grid Overlay */}
-        <div className="absolute inset-0 bg-[url('https://transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-[url('https://transparenttextures.com/patterns/cubes.png')] opacity-5 mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.04] mix-blend-overlay"></div>
       </div>
 
       {/* Nav */}
       <nav className="relative z-50 px-8 py-6 max-w-7xl mx-auto flex items-center justify-between">
         <button 
           onClick={() => onNavigate('landing')}
-          className="flex items-center gap-2 text-[#c974ff] hover:text-white transition-colors group outline-none"
+          className="flex items-center gap-2 text-ecotech-beige hover:text-ecotech-cream transition-colors group outline-none cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
           <span className="font-bold tracking-widest uppercase text-[10px] md:text-sm">Back to Hub</span>
         </button>
-        <button className="flex items-center gap-2 text-white/50 text-sm hover:text-white transition-colors">
+        <button className="flex items-center gap-2 text-ecotech-beige/40 text-sm hover:text-ecotech-cream transition-colors cursor-pointer">
            <Info className="w-4 h-4" /> System Specs
         </button>
       </nav>
@@ -110,7 +110,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
           <motion.h1 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-5xl md:text-7xl font-black tracking-tighter mb-6 text-transparent bg-clip-text bg-gradient-to-r from-[#e7b6ff] via-white to-[#8cecf5]"
+            className="text-5xl md:text-7xl font-black tracking-tighter mb-6 text-transparent bg-clip-text bg-gradient-to-r from-ecotech-cream via-ecotech-cream to-ecotech-beige/40"
           >
             Urban Equilibrium
           </motion.h1>
@@ -118,7 +118,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-[#9aa6ad] max-w-2xl mx-auto text-lg leading-relaxed"
+            className="text-ecotech-beige/80 max-w-2xl mx-auto text-lg leading-relaxed"
           >
             Explore the hyper-complex, tri-layered deep-tech stack powering the CarbonTwin AI simulation engine. Designed for unparalleled speed and fidelity.
           </motion.p>
@@ -130,10 +130,10 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
             <button
               key={layer}
               onClick={() => setActiveLayer(layer)}
-              className={`px-8 py-3 rounded-full text-xs font-bold tracking-widest uppercase transition-all duration-300 border ${
+              className={`px-8 py-3 rounded-full text-xs font-bold tracking-widest uppercase transition-all duration-300 border cursor-pointer ${
                 activeLayer === layer 
-                  ? 'bg-white/10 border-white/30 text-white shadow-[0_0_20px_rgba(255,255,255,0.1)]' 
-                  : 'bg-transparent border-white/5 text-white/40 hover:text-white hover:border-white/20'
+                  ? 'bg-ecotech-green border-ecotech-green text-ecotech-cream shadow-[0_0_20px_rgba(40,111,52,0.4)]' 
+                  : 'bg-ecotech-forestgray/30 border-ecotech-darkborder text-ecotech-beige/40 hover:text-ecotech-cream hover:border-ecotech-beige'
               }`}
             >
               {layer} Layer
@@ -141,7 +141,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
           ))}
         </div>
 
-        {/* Content Section (Matches the Screenshot Layout) */}
+        {/* Content Section */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeLayer}
@@ -153,23 +153,23 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
           >
             {/* Left Column (Text & Bullets) */}
             <div className="lg:col-span-6 flex flex-col items-start text-left">
-              <div className="inline-block px-3 py-1 bg-[#c974ff]/10 border border-[#c974ff]/20 text-[#c974ff] text-[10px] uppercase font-bold tracking-widest rounded-full mb-6">
+              <div className="inline-block px-3 py-1 bg-ecotech-green/20 border border-ecotech-green/30 text-ecotech-beige text-[10px] uppercase font-bold tracking-widest rounded-full mb-6">
                 {activeContent.tag}
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#e7b6ff] to-white mb-6 leading-tight">
+              <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-ecotech-cream to-ecotech-beige/40 mb-6 leading-tight">
                 {activeContent.title}
               </h2>
-              <p className="text-[#9aa6ad] text-lg leading-relaxed mb-10">
+              <p className="text-ecotech-beige/80 text-lg leading-relaxed mb-10">
                 {activeContent.desc}
               </p>
               
               <div className="flex flex-col gap-4">
                 {activeContent.bullets.map((bullet, i) => (
                   <div key={i} className="flex items-start gap-4">
-                    <div className="mt-1 flex-shrink-0 w-4 h-4 rounded-full bg-[#c974ff]/20 flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-[#c974ff]"></div>
+                    <div className="mt-1 flex-shrink-0 w-4 h-4 rounded-full bg-ecotech-green/20 flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-ecotech-green"></div>
                     </div>
-                    <span className="text-[#d8e0e6] text-sm md:text-base font-medium leading-relaxed">{bullet}</span>
+                    <span className="text-ecotech-beige/90 text-sm md:text-base font-medium leading-relaxed">{bullet}</span>
                   </div>
                 ))}
               </div>
@@ -178,42 +178,42 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
             {/* Right Column (Bento Grid) */}
             <div className="lg:col-span-6 grid grid-cols-2 grid-rows-2 gap-4 h-[500px]">
               {/* Top Left Image */}
-              <div className="row-span-1 col-span-1 rounded-[2rem] overflow-hidden relative border border-white/5 group bg-[#151520]">
+              <div className="row-span-1 col-span-1 rounded-[2rem] overflow-hidden relative border border-ecotech-darkborder group bg-ecotech-forestgray shadow-[0_0_30px_rgba(40,111,52,0.03)]">
                 <img 
                   src={activeContent.img1} 
                   alt={activeContent.title} 
-                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 mix-blend-screen"
+                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 mix-blend-screen grayscale"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-ecotech-forestblack/80 to-transparent"></div>
               </div>
 
               {/* Top Right Big Stat */}
-              <div className="row-span-1 col-span-1 rounded-[2rem] bg-gradient-to-br from-[#2a2a36] to-[#1a1a24] border border-white/5 p-8 flex flex-col justify-center relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-[50px] rounded-full group-hover:bg-[#c974ff]/20 transition-colors duration-500"></div>
-                <div className="text-4xl md:text-6xl font-black text-white relative z-10">{activeContent.stats.bigNumber}</div>
-                <div className="text-[10px] md:text-xs font-bold text-white/50 uppercase tracking-widest mt-2 relative z-10">{activeContent.stats.bigLabel}</div>
+              <div className="row-span-1 col-span-1 rounded-[2rem] bg-gradient-to-br from-ecotech-forestgray to-ecotech-forestblack border border-ecotech-darkborder p-8 flex flex-col justify-center relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-ecotech-green/10 blur-[50px] rounded-full group-hover:bg-ecotech-green/20 transition-colors duration-500"></div>
+                <div className="text-4xl md:text-6xl font-black text-ecotech-cream relative z-10">{activeContent.stats.bigNumber}</div>
+                <div className="text-[10px] md:text-xs font-bold text-ecotech-beige/40 uppercase tracking-widest mt-2 relative z-10">{activeContent.stats.bigLabel}</div>
               </div>
 
               {/* Bottom Left System OK Box */}
-              <div className="row-span-1 col-span-1 rounded-[2rem] bg-[#111119] border border-white/5 p-8 flex flex-col justify-between relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#c974ff] to-transparent"></div>
+              <div className="row-span-1 col-span-1 rounded-[2rem] bg-ecotech-forestgray border border-ecotech-darkborder p-8 flex flex-col justify-between relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-ecotech-green to-transparent"></div>
                 <div>
-                  <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">SYSTEM STATUS</div>
+                  <div className="text-[10px] font-bold text-ecotech-beige/40 uppercase tracking-widest mb-1">SYSTEM STATUS</div>
                 </div>
                 <div>
-                  <div className="text-4xl font-black text-[#e7b6ff] drop-shadow-[0_0_15px_rgba(231,182,255,0.4)]">{activeContent.stats.status}</div>
-                  <div className="text-xs font-medium text-white/50 mt-1">{activeContent.stats.statusSub}</div>
+                  <div className="text-4xl font-black text-ecotech-cream drop-shadow-[0_0_15px_rgba(250,249,240,0.2)]">{activeContent.stats.status}</div>
+                  <div className="text-xs font-medium text-ecotech-beige/50 mt-1">{activeContent.stats.statusSub}</div>
                 </div>
               </div>
 
               {/* Bottom Right Image */}
-              <div className="row-span-1 col-span-1 rounded-[2rem] overflow-hidden relative border border-[#2a2a36] group bg-[#111119]">
+              <div className="row-span-1 col-span-1 rounded-[2rem] overflow-hidden relative border border-ecotech-darkborder group bg-ecotech-forestgray">
                 <img 
                   src={activeContent.img2} 
                   alt="System Detail" 
-                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700 grayscale-[0.5] contrast-150"
+                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 grayscale"
                 />
-                <div className="absolute inset-0 bg-black/40 mix-blend-overlay group-hover:bg-transparent transition-colors"></div>
+                <div className="absolute inset-0 bg-ecotech-forestblack/40 mix-blend-overlay group-hover:bg-transparent transition-colors"></div>
               </div>
             </div>
           </motion.div>

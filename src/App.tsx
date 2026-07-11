@@ -4,24 +4,35 @@ import { Dashboard } from './pages/Dashboard';
 import { VendorDashboard } from './components/VendorDashboard';
 import { AboutUs } from './pages/AboutUs';
 import { HowItWorks } from './pages/HowItWorks';
+import { RoutePlannerPage } from './components/RoutePlannerPage';
+import TargetCursor from './components/TargetCursor';
 
-export type PageRoute = 'landing' | 'about' | 'how-it-works' | 'partners' | 'dashboard';
+export type PageRoute = 'landing' | 'about' | 'how-it-works' | 'partners' | 'dashboard' | 'routing';
 
 function App() {
   const [currentPage, setCurrentPage] = useState<PageRoute>('landing');
 
   return (
     <>
+      <TargetCursor 
+        targetSelector="button, a, input, label, .cursor-target"
+        spinDuration={2}
+        hideDefaultCursor={true}
+        parallaxOn={true}
+        cursorColor="#00f3ff"
+        cursorColorOnTarget="#39ff14"
+      />
       {currentPage === 'landing' && <Landing onNavigate={setCurrentPage} />}
       {currentPage === 'about' && <AboutUs onNavigate={setCurrentPage} />}
       {currentPage === 'how-it-works' && <HowItWorks onNavigate={setCurrentPage} />}
       {currentPage === 'partners' && (
-        <div className="min-h-screen w-full flex items-center justify-center bg-[#131313] relative overflow-hidden">
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] opacity-10 object-cover blur-md"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#131313] via-transparent to-[#131313]"></div>
-          <div className="relative z-10 w-full h-screen flex items-center justify-center p-8">
-            <VendorDashboard onClose={() => setCurrentPage('landing')} />
-          </div>
+        <div className="w-full h-screen bg-[#050508] relative overflow-hidden">
+          <VendorDashboard onClose={() => setCurrentPage('dashboard')} />
+        </div>
+      )}
+      {currentPage === 'routing' && (
+        <div className="w-full h-screen bg-[#050508] relative overflow-hidden">
+          <RoutePlannerPage onClose={() => setCurrentPage('dashboard')} />
         </div>
       )}
       {currentPage === 'dashboard' && <Dashboard onNavigate={setCurrentPage} />}

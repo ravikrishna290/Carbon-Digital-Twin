@@ -26,6 +26,14 @@
   --color-surface-container-highest: #353534;
   --color-outline: #849495;
 
+  --color-ecotech-cream: #FAF9F0;
+  --color-ecotech-beige: #E4DEBE;
+  --color-ecotech-green: #286F34;
+  --color-ecotech-darkgreen: #014D16;
+  --color-ecotech-forestblack: #040c06;
+  --color-ecotech-forestgray: #0c160e;
+  --color-ecotech-darkborder: #18281d;
+
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --radius-DEFAULT: 1rem;
   --radius-lg: 2rem;
@@ -99,4 +107,19 @@
 /* Hide default close button */
 .gm-style .gm-ui-hover-effect {
   display: none !important;
+}
+
+/* React Bits Animations */
+@keyframes shine {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.animate-shine {
+  background-size: 200% auto;
+  animation: shine 5s linear infinite;
 }

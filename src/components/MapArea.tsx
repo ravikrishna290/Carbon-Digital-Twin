@@ -5,6 +5,8 @@ import { INTERVENTION_SPECS } from '../engines/co2Calculator';
 import { HotspotPopup } from './HotspotPopup';
 import * as Cesium from 'cesium';
 import "cesium/Build/Cesium/Widgets/widgets.css";
+import { Jelly } from 'ldrs/react';
+import 'ldrs/react/Jelly.css';
 
 // Configure Cesium Ion Token
 (Cesium as any).Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN;
@@ -19,10 +21,20 @@ interface MapAreaProps {
   showWindy: boolean;
   showMarkers: boolean;
   viewMode: '2D' | '3D';
+  windSpeed: number;
+  windDirection: number;
 }
 
-export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomalyLocation, showHeatmap, showWindy, showMarkers, viewMode }: MapAreaProps) => {
+export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomalyLocation, showHeatmap, showWindy, showMarkers, viewMode, windSpeed, windDirection }: MapAreaProps) => {
   const [selectedHotspot, setSelectedHotspot] = useState<Hotspot | null>(null);
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const [cesiumReady, setCesiumReady] = useState(false);
+
+  // Reset loader state whenever viewMode switches
+  useEffect(() => {
+    setMapLoaded(false);
+    setCesiumReady(false);
+  }, [viewMode]);
   const cesiumContainerRef = useRef<HTMLDivElement>(null);
   const cesiumViewerRef = useRef<Cesium.Viewer | null>(null);
   const hotspotsEntityRef = useRef<Cesium.Entity[]>([]);
@@ -43,30 +55,41 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
       const particles: { x: number, y: number, v: number, l: number }[] = [];
       const numParticles = 120;
 
+      // Meteorological wind direction to Cartesian vector
+      const rad = (windDirection * Math.PI) / 180;
+      const dx = -Math.sin(rad);
+      const dy = Math.cos(rad);
+
+      // Base speed scaled by windSpeed (minimum speed 0.2 to keep particles active)
+      const baseSpeed = Math.max(0.2, windSpeed * 0.4);
+
       for (let i = 0; i < numParticles; i++) {
         particles.push({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          v: 0.5 + Math.random() * 1.5,
-          l: 20 + Math.random() * 40
+          v: baseSpeed * (0.8 + Math.random() * 0.4),
+          l: 15 + Math.random() * 30
         });
       }
 
       const animate = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = 'rgba(0, 243, 255, 0.4)';
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
         ctx.lineWidth = 1;
 
         particles.forEach(p => {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + p.l, p.y - p.l * 0.2); // Directional drift
+          ctx.lineTo(p.x + dx * p.l, p.y + dy * p.l);
           ctx.stroke();
 
-          p.x += p.v;
-          p.y -= p.v * 0.2;
+          p.x += dx * p.v;
+          p.y += dy * p.v;
 
-          if (p.x > canvas.width) p.x = -p.l;
+          // Wrap boundaries
+          if (p.x > canvas.width + p.l) p.x = -p.l;
+          if (p.x < -p.l) p.x = canvas.width + p.l;
+          if (p.y > canvas.height + p.l) p.y = -p.l;
           if (p.y < -p.l) p.y = canvas.height + p.l;
         });
         animationFrameId = requestAnimationFrame(animate);
@@ -88,7 +111,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
     } else {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
-  }, [viewMode, showWindy]);
+  }, [viewMode, showWindy, windSpeed, windDirection]);
 
   // 2. Heatmap & Anomaly Synchronization for 3D View
   useEffect(() => {
@@ -205,23 +228,49 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
   useEffect(() => {
     if (viewMode === '3D' && cesiumContainerRef.current && !cesiumViewerRef.current) {
         const initCesium = async () => {
+          setCesiumReady(false);
             if (!cesiumContainerRef.current) return;
-            const viewer = new Cesium.Viewer(cesiumContainerRef.current, {
-                terrainProvider: await Cesium.createWorldTerrainAsync(),
-                animation: false,
-                timeline: false,
-                baseLayerPicker: false,
-                geocoder: false,
-                homeButton: false,
-                infoBox: false,
-                sceneModePicker: false,
-                selectionIndicator: false,
-                navigationHelpButton: false,
-                scene3DOnly: true,
-            });
+            
+            const baseLayer = new Cesium.ImageryLayer(
+                new Cesium.UrlTemplateImageryProvider({
+                    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+                    subdomains: ['a', 'b', 'c', 'd']
+                })
+            );
 
-            Cesium.createGooglePhotorealistic3DTileset().then((tileset: Cesium.Cesium3DTileset) => {
+            let viewer: Cesium.Viewer;
+            try {
+                viewer = new Cesium.Viewer(cesiumContainerRef.current, {
+                    baseLayer: baseLayer,
+                    animation: false,
+                    timeline: false,
+                    baseLayerPicker: false,
+                    geocoder: false,
+                    homeButton: false,
+                    infoBox: false,
+                    sceneModePicker: false,
+                    selectionIndicator: false,
+                    navigationHelpButton: false,
+                    scene3DOnly: true,
+                });
+            } catch (err) {
+                console.error("Cesium initialization failed:", err);
+                return;
+            }
+
+            try {
+                const terrainProvider = await Cesium.createWorldTerrainAsync();
+                viewer.scene.terrainProvider = terrainProvider;
+            } catch (err) {
+                console.warn("Cesium World Terrain failed to load, using default ellipsoid:", err);
+            }
+
+            Cesium.createGooglePhotorealistic3DTileset({
+                key: import.meta.env.VITE_GOOGLE_MAPS_KEY
+            }).then((tileset: Cesium.Cesium3DTileset) => {
                 viewer.scene.primitives.add(tileset);
+            }).catch((err) => {
+                console.error("Error loading Google 3D Tileset:", err);
             });
 
             viewer.camera.flyTo({
@@ -232,6 +281,7 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
             if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.show = true;
             viewer.scene.fog.enabled = true;
             cesiumViewerRef.current = viewer;
+            setCesiumReady(true);
         };
         initCesium();
     }
@@ -257,13 +307,43 @@ export const MapArea = ({ hotspots, interventions, onMapClick, isPlacing, anomal
     return `data:image/svg+xml;charset=UTF-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"%3E%3Ccircle cx="15" cy="15" r="${size}" fill="${c}" stroke="%231f2937" stroke-width="2"/%3E%3C/svg%3E`;
   };
 
+  // Whether to show the jelly loader
+  const showLoader = viewMode === '2D' ? !mapLoaded : !cesiumReady;
+
   return (
     <div className={`flex-1 w-full h-full relative bg-[#0a0a0f] ${isPlacing ? 'cursor-crosshair' : ''}`} style={{ minHeight: '100vh', minWidth: '100%' }}>
+
+      {/* ── Jelly Loader Overlay ── */}
+      {showLoader && (
+        <div
+          className="absolute inset-0 z-[9000] flex flex-col items-center justify-center gap-5"
+          style={{ background: 'rgba(5,5,10,0.92)', backdropFilter: 'blur(6px)' }}
+        >
+          <Jelly size="52" speed="0.9" color="#00f3ff" />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#00f3ff99' }}>
+              {viewMode === '2D' ? 'Loading 2D Map' : 'Initializing 3D Twin'}
+            </span>
+            <span style={{ fontSize: '9px', color: '#ffffff22', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              Chennai · CarbonTwin AI
+            </span>
+          </div>
+        </div>
+      )}
+
       {viewMode === '2D' ? (
         apiKey ? (
           <div className="w-full h-full relative" style={{ minHeight: '100vh' }}>
             <APIProvider apiKey={apiKey}>
-              <Map style={{ width: '100%', height: '100vh' }} defaultCenter={{ lat: 13.0827, lng: 80.2707 }} defaultZoom={12} colorScheme="DARK" disableDefaultUI={true} onClick={handleMapClick}>
+              <Map
+                style={{ width: '100%', height: '100vh' }}
+                defaultCenter={{ lat: 13.0827, lng: 80.2707 }}
+                defaultZoom={12}
+                colorScheme="DARK"
+                disableDefaultUI={true}
+                onClick={handleMapClick}
+                onTilesLoaded={() => setMapLoaded(true)}
+              >
                 <div className="absolute inset-0 pointer-events-none z-[500]"><canvas id="wind-canvas" className="w-full h-full"></canvas></div>
                 {anomalyLocation && showMarkers && (
                   <Marker 

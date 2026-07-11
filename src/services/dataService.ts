@@ -1,4 +1,4 @@
-import type { Hotspot } from '../engines/co2Calculator';
+import type { Hotspot, ClusterType } from '../engines/co2Calculator';
 
 // Chennai Center
 const CITY_CENTER = { lat: 13.0827, lng: 80.2707 };
@@ -86,67 +86,115 @@ export const detectAnomaly = (hotspots: Hotspot[]): { active: boolean; location?
   return { active: false, value: currentAvg };
 };
 
-export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[]): Promise<Hotspot[]> => {
+export interface LiveStats {
+  windSpeed: number;
+  windDirection: number;
+  temperature: number;
+  trafficCongestion: number;
+  apiStatus: {
+    openWeather: 'OK' | 'ERROR';
+    openAq: 'OK' | 'ERROR';
+    tomTom: 'OK' | 'ERROR';
+  };
+}
+
+export const fetchLiveRealTimeData = async (
+  currentHotspots: Hotspot[],
+  isManual: boolean = false,
+  manualTrafficMultiplier: number = 1.0,
+  manualWindSpeed: number = 4.0
+): Promise<{ hotspots: Hotspot[]; stats: LiveStats }> => {
   let centerPollution = -1;
   let centerTraffic = -1;
 
+  // Fallbacks in case APIs fail
+  let liveWindSpeed = 2.1;
+  let liveWindDirection = 270;
+  let liveTemperature = 30.0;
+  let liveTrafficCongestion = 45.0;
+
+  let openWeatherStatus: 'OK' | 'ERROR' = 'ERROR';
+  let openAqStatus: 'OK' | 'ERROR' = 'ERROR';
+  let tomTomStatus: 'OK' | 'ERROR' = 'ERROR';
+
   try {
-    // 1. Fetch OpenWeather Air Pollution API (No CORS issues)
-    const p1 = fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${CITY_CENTER.lat}&lon=${CITY_CENTER.lng}&appid=${import.meta.env.VITE_OPENWEATHER_KEY || ''}`)
-        .then(res => res.json())
-        .then(owData => {
-            if (owData.list && owData.list.length > 0) {
-                const pm25 = owData.list[0].components.pm2_5;
-                centerPollution = Math.min(100, Math.max(10, pm25 * 1.5)); 
-              }
-        });
-
-    // 2. Fetch OpenAQ API for specific station data 
-    // Safely wrapped incase of aggressive CORS blocks on local host
-    const p2 = fetch(`https://api.openaq.org/v2/latest?coordinates=${CITY_CENTER.lat},${CITY_CENTER.lng}&radius=25000&limit=1`, {
-        headers: { "X-API-Key": import.meta.env.VITE_OPENAQ_KEY || '' }
-    }).then(res => res.json()).then(aqData => {
-        if (aqData.results && aqData.results.length > 0) {
-            const pmData = aqData.results[0].measurements.find((m: any) => m.parameter.includes('pm2') || m.parameter.includes('pm1'));
-            if (pmData && pmData.value > 0) {
-                 // Use OpenAQ reading if valid, otherwise fallback to OW
-                 centerPollution = Math.min(100, Math.max(10, pmData.value));
-            }
-        }
-    });
-
-    // 3. Fetch TomTom for Chennai Traffic
-    const p3 = fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${CITY_CENTER.lat},${CITY_CENTER.lng}&key=${import.meta.env.VITE_TOMTOM_KEY || ''}`)
-        .then(res => res.json())
-        .then(tData => {
-            if(tData.flowSegmentData) {
-                const ratio = tData.flowSegmentData.currentSpeed / (tData.flowSegmentData.freeFlowSpeed || 1);
-                centerTraffic = Math.max(0, 100 - (ratio * 100)); 
-            }
-        });
-
-    // Await all API payloads natively
-    await Promise.allSettled([p1, p2, p3]);
-  } catch(err) {
-      console.warn("API Engine Warning, maintaining existing values", err);
+    // 1. Fetch OpenWeather for Chennai (General Weather)
+    const wRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${CITY_CENTER.lat}&lon=${CITY_CENTER.lng}&appid=${import.meta.env.VITE_OPENWEATHER_KEY || ''}`);
+    if (wRes.ok) {
+      const wData = await wRes.json();
+      liveWindSpeed = wData.wind?.speed ?? 2.1;
+      liveWindDirection = wData.wind?.deg ?? 270;
+      liveTemperature = wData.main ? (wData.main.temp - 273.15) : 30.0;
+      openWeatherStatus = 'OK';
+    }
+  } catch (err) {
+    console.warn("Weather API limit hit, using fallback");
   }
 
+  try {
+    // 2. Fetch OpenWeather Air Pollution API
+    const aqRes = await fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${CITY_CENTER.lat}&lon=${CITY_CENTER.lng}&appid=${import.meta.env.VITE_OPENWEATHER_KEY || ''}`);
+    if (aqRes.ok) {
+      const owData = await aqRes.json();
+      if (owData.list && owData.list.length > 0) {
+        const pm25 = owData.list[0].components.pm2_5;
+        centerPollution = Math.min(100, Math.max(10, pm25 * 1.5)); 
+        openAqStatus = 'OK';
+      }
+    }
+  } catch (err) {
+    console.warn("Air Pollution API limit hit, using fallback");
+  }
+
+  try {
+    // 3. Fetch TomTom for Chennai Traffic
+    const trafficRes = await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${CITY_CENTER.lat},${CITY_CENTER.lng}&key=${import.meta.env.VITE_TOMTOM_KEY || ''}`);
+    if (trafficRes.ok) {
+      const tData = await trafficRes.json();
+      if (tData.flowSegmentData) {
+        const ratio = tData.flowSegmentData.currentSpeed / (tData.flowSegmentData.freeFlowSpeed || 1);
+        liveTrafficCongestion = Math.max(0, 100 - (ratio * 100)); 
+        centerTraffic = liveTrafficCongestion;
+        tomTomStatus = 'OK';
+      }
+    }
+  } catch (err) {
+    console.warn("TomTom Traffic API limit hit, using fallback");
+  }
+
+  const stats: LiveStats = {
+    windSpeed: liveWindSpeed,
+    windDirection: liveWindDirection,
+    temperature: Math.round(liveTemperature),
+    trafficCongestion: Math.round(liveTrafficCongestion),
+    apiStatus: {
+      openWeather: openWeatherStatus,
+      openAq: openAqStatus,
+      tomTom: tomTomStatus
+    }
+  };
+
+  const activeWindSpeed = isManual ? manualWindSpeed : liveWindSpeed;
+  const activeTrafficMultiplier = isManual ? manualTrafficMultiplier : 1.0;
+
+  // Dispersion physics modifier: higher wind speed disperses pollution
+  const dispersionFactor = Math.max(0.4, Math.min(1.4, 1 - (activeWindSpeed - 4) * 0.04));
+
   // Physics-based fluctuation engine applied to all 80+ nodes
-  // Hooks into REAL-TIME API if successfully fetched, otherwise drifts
-  return currentHotspots.map((hs) => {
+  const hotspots = currentHotspots.map((hs) => {
     const fluctuate = (val: number, centerVal: number, scale: number) => {
-      // If centerVal exists from Live API, bias strongly towards real-time API state
       let base = centerVal !== -1 ? (val * 0.7 + centerVal * 0.3) : val;
       let newVal = base + (Math.random() * scale - scale/2);
       return Math.max(10, Math.min(100, newVal));
     };
 
-    const newPollution = fluctuate(hs.basePollution, centerPollution, 8);
-    const newTraffic = fluctuate(hs.traffic, centerTraffic, 12);
+    const newPollutionRaw = fluctuate(hs.basePollution, centerPollution, 8);
+    const newTrafficRaw = fluctuate(hs.traffic, centerTraffic, 12);
     
-    // Recalculate color based on new local pollution
-    // Higher precision thresholds for the "Masterpiece" dense map
-    const cluster = newPollution > 75 ? 'High' : newPollution > 45 ? 'Medium' : 'Low';
+    const newPollution = Math.min(100, Math.max(10, newPollutionRaw * dispersionFactor));
+    const newTraffic = Math.min(100, Math.max(10, newTrafficRaw * activeTrafficMultiplier));
+
+    const cluster: ClusterType = newPollution > 75 ? 'High' : newPollution > 45 ? 'Medium' : 'Low';
 
     return {
       ...hs,
@@ -156,4 +204,6 @@ export const fetchLiveRealTimeData = async (currentHotspots: Hotspot[]): Promise
       color: newPollution > 75 ? '#ff073a' : newPollution > 45 ? '#ffaa00' : '#39ff14'
     };
   });
+
+  return { hotspots, stats };
 };
